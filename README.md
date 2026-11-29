@@ -336,21 +336,21 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 <!-- BMD:ANALYTICS-TEXT:START -->
 | Metric | Value |
 | :--- | :--- |
-| **Product & Extension Downloads** | **69** (excludes 33 auxiliary files; zero double-counting) |
-| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 102 |
-| **Latest Release** | [BMD `v1.0.0`](https://github.com/DecoyINDIA/BMD/releases/tag/v1.0.0) |
-| **Growth Windows** | 24h: +10 · 7d: pending · 30d: pending |
+| **Product & Extension Downloads** | **3** (excludes 7 auxiliary files; zero double-counting) |
+| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 10 |
+| **Latest Release** | `v1.0.0` (3 product downloads · 2026-11-29) |
+| **Growth Windows** | 24h: +8 · 7d: pending · 30d: pending |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
-| **Last Synced** | `2026-11-29 06:44 UTC` · `api_status`: `ok (live GitHub API)` |
+| **Last Synced** | `2026-11-29 20:14 UTC` · `api_status`: `ok (live GitHub API)` |
 
 | Platform Bucket | Category | Downloads | Share (Product) | Share (All Assets) |
 | :--- | :--- | ---: | ---: | ---: |
-| Windows | Product | 37 | 53.6% | 36.3% |
-| Linux | Product | 16 | 23.2% | 15.7% |
-| macOS (Experimental) | Product | 4 | 5.8% | 3.9% |
-| Browser Extensions | Product | 12 | 17.4% | 11.8% |
-| Other / Auxiliary | Auxiliary | 33 | n/a | 32.4% |
+| Windows | Product | 3 | 100.0% | 30.0% |
+| Linux | Product | 0 | 0.0% | 0.0% |
+| macOS (Experimental) | Product | 0 | 0.0% | 0.0% |
+| Browser Extensions | Product | 0 | 0.0% | 0.0% |
+| Other / Auxiliary | Auxiliary | 7 | n/a | 70.0% |
 <!-- BMD:ANALYTICS-TEXT:END -->
 
 </details>
