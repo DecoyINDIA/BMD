@@ -9493,8 +9493,9 @@ impl App {
         #[cfg(windows)]
         {
             use crate::winui::caption::{self, CAPTION_H, CaptionButton};
-            let want =
-                crate::theme::current().controls.caption != crate::palette::CaptionLook::System;
+            // Keep the native name for accessibility, while the visible caption carries only the
+            // mark. A system-drawn caption cannot hide its text independently of that name.
+            let want = true;
             if self.drawn_frame != Some(want)
                 && let Some(h) = crate::win32::drawn_frame(crate::MAIN_TITLE, want)
             {
@@ -9515,7 +9516,7 @@ impl App {
                 (CaptionButton::Maximize, true),
                 (CaptionButton::Minimize, true),
             ];
-            let bar = caption::title_bar(ui, rect, crate::MAIN_TITLE, &buttons);
+            let bar = caption::title_bar(ui, rect, "", &buttons);
             if let Some(h) = self.main_hwnd {
                 // The sizing frame above the bar (Windows 11, #208) in the bar's colour.
                 crate::win32::caption_colour(h, [bar.top.r(), bar.top.g(), bar.top.b()]);

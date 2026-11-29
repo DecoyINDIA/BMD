@@ -6859,7 +6859,11 @@ pub mod caption {
         let active = *ALWAYS_ACTIVE || ui.ctx().input(|i| i.viewport().focused) != Some(false);
         let rtl = rtl();
         let p = ui.painter().clone();
-        let st = style();
+        let mut st = style();
+        // The main window supplies an empty visible title, but keeps its native window name.
+        if title.is_empty() {
+            st.icon = true;
+        }
         let bar = bar_colour(active);
         let top = match st.era {
             Some(era) => {
@@ -6908,78 +6912,80 @@ pub mod caption {
             egui::Image::new(crate::brand_mark())
                 .paint_at(ui, Rect::from_center_size(icon_c.round(), vec2(16.0, 16.0)));
         }
-        let font = if st.bold {
-            FontId::new(segoe().size, egui::FontFamily::Name("tahoma-bold".into()))
-        } else {
-            segoe()
-        };
-        let room = rect.width() - icon_w - buttons_w - 12.0;
-        let shown = ellipsize(&p, &font, title, room.max(0.0));
-        let ink = if active {
-            CAPTION_INK()
-        } else {
-            caption_ink_inactive()
-        };
-        let (anchor, x) = if rtl {
-            (egui::Align2::RIGHT_CENTER, rect.right() - icon_w)
-        } else {
-            (egui::Align2::LEFT_CENTER, rect.left() + icon_w)
-        };
-        // Windows 8 and GNOME centre the title in the bar (kept clear of the icon and the
-        // buttons).
-        let (anchor, x) = if st.centred {
-            let half = text_width_font(&p, font.clone(), &shown) / 2.0;
-            let (lo, hi) = if rtl {
-                (rect.left() + buttons_w + half, rect.right() - icon_w - half)
+        if !title.is_empty() {
+            let font = if st.bold {
+                FontId::new(segoe().size, egui::FontFamily::Name("tahoma-bold".into()))
             } else {
-                (rect.left() + icon_w + half, rect.right() - buttons_w - half)
+                segoe()
             };
-            (
-                egui::Align2::CENTER_CENTER,
-                rect.center().x.clamp(lo.min(hi), hi.max(lo)),
-            )
-        } else {
-            (anchor, x)
-        };
-        let galley = p.layout_no_wrap(shown.clone(), font.clone(), ink);
-        let drawn = anchor.anchor_size(pos2(x, rect.center().y), galley.size());
-        let c = crate::theme::colors();
-        match st.era {
-            // Windows XP: a dark shadow under the title.
-            Some(Shine::Luna) => {
-                let shadow = crate::derive::shade(bar, -0.25);
-                let g = p.layout_no_wrap(shown.clone(), font.clone(), shadow);
-                p.galley(drawn.min + vec2(1.0, 1.0), g, shadow);
-            }
-            // Windows 7: the title on a soft glow (the light variant's dark title).
-            Some(Shine::Aero) if !c.dark => {
-                let glow = egui::epaint::Shadow {
-                    offset: [0, 0],
-                    blur: 14,
-                    spread: 1,
-                    color: c.gloss.gamma_multiply(0.75),
+            let room = rect.width() - icon_w - buttons_w - 12.0;
+            let shown = ellipsize(&p, &font, title, room.max(0.0));
+            let ink = if active {
+                CAPTION_INK()
+            } else {
+                caption_ink_inactive()
+            };
+            let (anchor, x) = if rtl {
+                (egui::Align2::RIGHT_CENTER, rect.right() - icon_w)
+            } else {
+                (egui::Align2::LEFT_CENTER, rect.left() + icon_w)
+            };
+            // Windows 8 and GNOME centre the title in the bar (kept clear of the icon and the
+            // buttons).
+            let (anchor, x) = if st.centred {
+                let half = text_width_font(&p, font.clone(), &shown) / 2.0;
+                let (lo, hi) = if rtl {
+                    (rect.left() + buttons_w + half, rect.right() - icon_w - half)
+                } else {
+                    (rect.left() + icon_w + half, rect.right() - buttons_w - half)
                 };
-                p.add(glow.as_shape(drawn.expand2(vec2(6.0, 0.0)), 8));
+                (
+                    egui::Align2::CENTER_CENTER,
+                    rect.center().x.clamp(lo.min(hi), hi.max(lo)),
+                )
+            } else {
+                (anchor, x)
+            };
+            let galley = p.layout_no_wrap(shown.clone(), font.clone(), ink);
+            let drawn = anchor.anchor_size(pos2(x, rect.center().y), galley.size());
+            let c = crate::theme::colors();
+            match st.era {
+                // Windows XP: a dark shadow under the title.
+                Some(Shine::Luna) => {
+                    let shadow = crate::derive::shade(bar, -0.25);
+                    let g = p.layout_no_wrap(shown.clone(), font.clone(), shadow);
+                    p.galley(drawn.min + vec2(1.0, 1.0), g, shadow);
+                }
+                // Windows 7: the title on a soft glow (the light variant's dark title).
+                Some(Shine::Aero) if !c.dark => {
+                    let glow = egui::epaint::Shadow {
+                        offset: [0, 0],
+                        blur: 14,
+                        spread: 1,
+                        color: c.gloss.gamma_multiply(0.75),
+                    };
+                    p.add(glow.as_shape(drawn.expand2(vec2(6.0, 0.0)), 8));
+                }
+                // Mac OS X: a light line under the title, as if pressed into the bar.
+                Some(Shine::Aqua) if !c.dark => {
+                    let light = c.gloss.gamma_multiply(0.7);
+                    let g = p.layout_no_wrap(shown.clone(), font.clone(), light);
+                    p.galley(drawn.min + vec2(0.0, 1.0), g, light);
+                }
+                _ => {}
             }
-            // Mac OS X: a light line under the title, as if pressed into the bar.
-            Some(Shine::Aqua) if !c.dark => {
-                let light = c.gloss.gamma_multiply(0.7);
-                let g = p.layout_no_wrap(shown.clone(), font.clone(), light);
-                p.galley(drawn.min + vec2(0.0, 1.0), g, light);
+            p.galley(drawn.min, galley, ink);
+            let label = ui.interact(drawn, widget_id(ui, "caption-title"), Sense::hover());
+            // The window's own name says the title to screen readers (where the system speaks for
+            // the title bar); elsewhere the label does.
+            if SYSTEM_SPEAKS {
+                unspoken(ui, &label);
+            } else {
+                expose(&label, egui::Role::Label, title, true, None);
             }
-            _ => {}
-        }
-        p.galley(drawn.min, galley, ink);
-        let label = ui.interact(drawn, widget_id(ui, "caption-title"), Sense::hover());
-        // The window's own name says the title to screen readers (where the system speaks for
-        // the title bar); elsewhere the label does.
-        if SYSTEM_SPEAKS {
-            unspoken(ui, &label);
-        } else {
-            expose(&label, egui::Role::Label, title, true, None);
-        }
-        if shown != title {
-            label.on_hover_text(title);
+            if shown != title {
+                label.on_hover_text(title);
+            }
         }
         // Without an icon, no system-menu place (Alt+Space and a right-click on the bar still
         // open the system menu).

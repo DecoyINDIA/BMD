@@ -65,7 +65,7 @@ def ndk_bin(ndk: Path) -> Path:
     return path
 
 def tool(binaries: Path, name: str) -> Path:
-    for suffix in ("", ".exe", ".cmd"):
+    for suffix in ((".exe", ".cmd", "") if os.name == "nt" else ("", ".exe", ".cmd")):
         path = binaries / (name + suffix)
         if path.is_file():
             return path
