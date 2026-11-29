@@ -336,21 +336,21 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 <!-- BMD:ANALYTICS-TEXT:START -->
 | Metric | Value |
 | :--- | :--- |
-| **Product & Extension Downloads** | **61** (excludes 33 auxiliary files; zero double-counting) |
-| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 94 |
-| **Latest Release** | `v1.1.0` (24 product downloads · 2026-11-27) |
-| **Growth Windows** | 24h: +24 · 7d: pending · 30d: pending |
+| **Product & Extension Downloads** | **69** (excludes 33 auxiliary files; zero double-counting) |
+| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 102 |
+| **Latest Release** | [BMD `v1.0.0`](https://github.com/DecoyINDIA/BMD/releases/tag/v1.0.0) |
+| **Growth Windows** | 24h: +10 · 7d: pending · 30d: pending |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
-| **Last Synced** | `2026-11-28 23:31 UTC` · `api_status`: `ok (live GitHub API)` |
+| **Last Synced** | `2026-11-29 06:44 UTC` · `api_status`: `ok (live GitHub API)` |
 
 | Platform Bucket | Category | Downloads | Share (Product) | Share (All Assets) |
 | :--- | :--- | ---: | ---: | ---: |
-| Windows | Product | 31 | 50.8% | 33.0% |
-| Linux | Product | 16 | 26.2% | 17.0% |
-| macOS (Experimental) | Product | 4 | 6.6% | 4.3% |
-| Browser Extensions | Product | 10 | 16.4% | 10.6% |
-| Other / Auxiliary | Auxiliary | 33 | n/a | 35.1% |
+| Windows | Product | 37 | 53.6% | 36.3% |
+| Linux | Product | 16 | 23.2% | 15.7% |
+| macOS (Experimental) | Product | 4 | 5.8% | 3.9% |
+| Browser Extensions | Product | 12 | 17.4% | 11.8% |
+| Other / Auxiliary | Auxiliary | 33 | n/a | 32.4% |
 <!-- BMD:ANALYTICS-TEXT:END -->
 
 </details>
@@ -374,50 +374,14 @@ Next up in [`ROADMAP.md`](ROADMAP.md): Orca screen-reader & Flatpak native-messa
 
 ## 15 · Download Center
 
-[Latest installers and checksums](https://github.com/DecoyINDIA/BMD/releases/latest).
+BMD **1.0.0** · [Release notes](https://github.com/DecoyINDIA/BMD/releases/tag/v1.0.0) · [Xolver Downloads](https://xolver.in/downloads/?product=bmd)
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features/download-platforms-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="assets/readme/features/download-platforms-light.webp">
-    <img src="assets/readme/features/download-platforms-light.webp" alt="BMD supported ecosystems: Windows, Linux, Docker Headless, Browser Extensions, and macOS Experimental with SHA-256 and Sigstore provenance" width="960">
-  </picture>
-</p>
+| Platform | Download |
+| :--- | :--- |
+| Windows 10 / 11, x64 | [Windows installer](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/BMD-1.0.0-setup.exe) (unsigned) |
+| Android 8.0+, ARM64 or x86_64 | [Signed Android APK](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/BMD-1.0.0-android-signed.apk) |
 
-Published **2026-11-27** · [Release Notes (`v1.1.0`)](https://github.com/DecoyINDIA/BMD/releases/tag/v1.1.0) · [All Releases](https://github.com/DecoyINDIA/BMD/releases)
-
-### Windows (Windows 10 / 11)
-For a guided choice, use the [official Xolver Downloads page](https://xolver.in/downloads/). The links below point directly to the published installers.
-
-| Architecture | Installer (Recommended) | Portable Zip (`data/` beside exe) | Raw Zip (`%APPDATA%\bmd`) |
-| :--- | :--- | :--- | :--- |
-| **x64** (Intel / AMD) | [`BMD-1.1.0-setup.exe`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-setup.exe) (`19.5 MiB`) | [`BMD-1.1.0-portable.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable.zip) (`24.5 MiB`) | [`BMD-1.1.0-x64.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x64.zip) (`24.5 MiB`) |
-| **ARM64** (Snapdragon) | [`BMD-1.1.0-setup-arm64.exe`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-setup-arm64.exe) (`18.3 MiB`) | [`BMD-1.1.0-portable-arm64.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-arm64.zip) (`23.1 MiB`) | [`BMD-1.1.0-arm64.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-arm64.zip) (`23.1 MiB`) |
-| **x86** (32-bit Win 10) | [`BMD-1.1.0-setup-x86.exe`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-setup-x86.exe) (`18.9 MiB`) | [`BMD-1.1.0-portable-x86.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-x86.zip) (`23.1 MiB`) | [`BMD-1.1.0-x86.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x86.zip) (`23.1 MiB`) |
-
-### Linux (`glibc >= 2.35`) & Docker / Headless
-Tested on Ubuntu 24.04, Debian 12, and Fedora (GNOME, KDE Plasma, Xfce, Cinnamon on X11 & Wayland/XWayland).
-
-| Architecture | Debian / Ubuntu (`.deb`) | Fedora / RHEL (`.rpm`) | Universal (`.AppImage`) | Plain Archive (`.tar.gz`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **`x86_64`** | [`BMD-1.1.0-linux-x86_64.deb`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-x86_64.deb) (`20.2 MiB`) | [`BMD-1.1.0-linux-x86_64.rpm`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-x86_64.rpm) (`24.6 MiB`) | [`BMD-1.1.0-linux-x86_64.AppImage`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-x86_64.AppImage) (`23.7 MiB`) | [`BMD-1.1.0-linux-x86_64.tar.gz`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-x86_64.tar.gz) (`24.6 MiB`) |
-| **`arm64`** | [`BMD-1.1.0-linux-arm64.deb`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-arm64.deb) (`19.4 MiB`) | [`BMD-1.1.0-linux-arm64.rpm`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-arm64.rpm) (`23.3 MiB`) | [`BMD-1.1.0-linux-arm64.AppImage`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-arm64.AppImage) (`22.6 MiB`) | [`BMD-1.1.0-linux-arm64.tar.gz`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-linux-arm64.tar.gz) (`23.3 MiB`) |
-
-- **Docker / Unraid (`--headless`):** `ghcr.io/decoyindia/bmd:latest` (exposes `:8463` for LAN HTTPS remote control) · [`docker/compose.yml`](docker/compose.yml) · [`docker/unraid.xml`](docker/unraid.xml) · [Server guide](docs/server.md).
-
-### macOS (Experimental) & Browser Extensions
-
-| Target | Package | Size | Notes |
-| :--- | :--- | ---: | :--- |
-| **macOS Apple Silicon (`arm64`)** | [`BMD-1.1.0-macos-arm64-experimental.dmg`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-macos-arm64-experimental.dmg) | `17.4 MiB` | Experimental, unnotarized; right-click → **Open** ([On a Mac](docs/getting-started.md#on-a-mac)) |
-| **macOS Intel (`x86_64`)** | [`BMD-1.1.0-macos-x86_64-experimental.dmg`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-macos-x86_64-experimental.dmg) | `19.8 MiB` | Experimental, unnotarized; bundles Safari `17+` extension |
-| **Chromium MV3 (Unpacked)** | [`BMD-1.1.0-extension-chromium.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-extension-chromium.zip) | `445.0 KiB` | Chrome, Edge, Brave, Opera, Vivaldi, Helium, Comet |
-| **Chrome Web Store Bundle** | [`BMD-1.1.0-chrome-web-store.zip`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-chrome-web-store.zip) | `443.7 KiB` | Store-packaged Chromium MV3 bundle |
-| **Firefox (`140+`) Add-on** | [`BMD-1.1.0-extension-firefox.xpi`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-extension-firefox.xpi) | `446.2 KiB` | Unsigned `.xpi` for `about:debugging` / Nightly / unbranded forks |
-
-### Verification & Provenance
-- **SHA-256 Manifest:** [`SHA256SUMS.txt`](https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/SHA256SUMS.txt) (`3.3 KiB`)
-- **Keyless Sigstore Provenance:** `gh attestation verify <downloaded-file> --repo DecoyINDIA/BMD`
+Verify the downloaded file with the [SHA-256 manifest](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/SHA256SUMS.txt). See the [server guide](docs/server.md) for Docker and headless use.
 
 ---
 

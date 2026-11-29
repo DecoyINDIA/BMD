@@ -2,14 +2,14 @@
   "schema_version": 1,
   "repository": "DecoyINDIA/BMD",
   "tracking_started_at": "2026-11-26T16:20:48Z",
-  "last_updated_at": "2026-11-28T23:31:00Z",
-  "last_successful_api_sync_at": "2026-11-28T23:31:00Z",
+  "last_updated_at": "2026-11-29T06:44:08Z",
+  "last_successful_api_sync_at": "2026-11-29T06:44:08Z",
   "api_status": "ok",
   "api_error": null,
   "rate_limit": {
-    "remaining": 4997,
+    "remaining": 4989,
     "limit": 5000,
-    "reset_at": "2026-11-29T00:31:00Z"
+    "reset_at": "2026-11-29T06:47:38Z"
   },
   "classification_policy": {
     "product_downloads": "Installers, portable archives, Linux packages (.AppImage, .deb, .rpm, .tar.gz), experimental macOS .dmg, and browser extensions (.zip, .xpi). Zero double-counting.",
@@ -22,17 +22,17 @@
     "watchers": 0,
     "contributors_count": 3,
     "default_branch": "main",
-    "pushed_at": "2026-11-28T15:19:38Z"
+    "pushed_at": "2026-11-29T05:16:33Z"
   },
   "summary": {
     "release_count": 2,
-    "total_product_downloads": 61,
+    "total_product_downloads": 69,
     "total_auxiliary_downloads": 33,
-    "total_all_assets": 94,
+    "total_all_assets": 102,
     "latest_release_tag": "v1.1.0",
     "latest_release_published_at": "2026-11-27T17:09:57Z",
-    "latest_release_downloads": 24,
-    "latest_release_all_assets": 38,
+    "latest_release_downloads": 32,
+    "latest_release_all_assets": 46,
     "most_downloaded_release": {
       "tag_name": "v1.0.0",
       "product_downloads": 37,
@@ -40,52 +40,52 @@
     },
     "most_downloaded_platform": {
       "name": "Windows",
-      "downloads": 31
+      "downloads": 37
     },
-    "daily_delta": 24,
+    "daily_delta": 10,
     "weekly_delta": null,
     "monthly_delta": null,
     "delta_notes": {
-      "daily_delta": "Computed from 2026-11-27T16:26:19Z to 2026-11-28T23:31:00Z",
-      "weekly_delta": "Insufficient history (55h recorded; requires >= 7d since tracking started)",
-      "monthly_delta": "Insufficient history (55h recorded; requires >= 30d since tracking started)"
+      "daily_delta": "Computed from 2026-11-28T01:17:07Z to 2026-11-29T06:44:08Z",
+      "weekly_delta": "Insufficient history (62h recorded; requires >= 7d since tracking started)",
+      "monthly_delta": "Insufficient history (62h recorded; requires >= 30d since tracking started)"
     }
   },
   "platforms": [
     {
       "name": "Windows",
-      "downloads": 31,
+      "downloads": 37,
       "category": "downloadable",
-      "share_of_product_pct": 50.82,
-      "share_of_all_assets_pct": 32.98
+      "share_of_product_pct": 53.62,
+      "share_of_all_assets_pct": 36.27
     },
     {
       "name": "Linux",
       "downloads": 16,
       "category": "downloadable",
-      "share_of_product_pct": 26.23,
-      "share_of_all_assets_pct": 17.02
+      "share_of_product_pct": 23.19,
+      "share_of_all_assets_pct": 15.69
     },
     {
       "name": "macOS (Experimental)",
       "downloads": 4,
       "category": "downloadable",
-      "share_of_product_pct": 6.56,
-      "share_of_all_assets_pct": 4.26
+      "share_of_product_pct": 5.8,
+      "share_of_all_assets_pct": 3.92
     },
     {
       "name": "Browser Extensions",
-      "downloads": 10,
+      "downloads": 12,
       "category": "downloadable",
-      "share_of_product_pct": 16.39,
-      "share_of_all_assets_pct": 10.64
+      "share_of_product_pct": 17.39,
+      "share_of_all_assets_pct": 11.76
     },
     {
       "name": "Other / Auxiliary",
       "downloads": 33,
       "category": "auxiliary",
       "share_of_product_pct": 0.0,
-      "share_of_all_assets_pct": 35.11
+      "share_of_all_assets_pct": 32.35
     }
   ],
   "releases": [
@@ -95,18 +95,36 @@
       "published_at": "2026-11-27T17:09:57Z",
       "prerelease": false,
       "html_url": "https://github.com/DecoyINDIA/BMD/releases/tag/v1.1.0",
-      "product_downloads": 24,
+      "product_downloads": 32,
       "auxiliary_downloads": 14,
-      "all_assets_downloads": 38,
+      "all_assets_downloads": 46,
       "asset_count": 39,
       "platforms": {
-        "Windows": 11,
+        "Windows": 17,
         "Linux": 8,
         "macOS (Experimental)": 2,
-        "Browser Extensions": 3,
+        "Browser Extensions": 5,
         "Other / Auxiliary": 14
       },
       "assets": [
+        {
+          "name": "BMD-1.1.0-portable-x86.zip",
+          "download_count": 3,
+          "size": 24268263,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-x86.zip",
+          "category": "downloadable",
+          "kind": "installer_or_package",
+          "platform": "Windows"
+        },
+        {
+          "name": "BMD-1.1.0-portable.zip",
+          "download_count": 3,
+          "size": 25711152,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable.zip",
+          "category": "downloadable",
+          "kind": "installer_or_package",
+          "platform": "Windows"
+        },
         {
           "name": "BMD-1.1.0-android.apk",
           "download_count": 2,
@@ -117,19 +135,55 @@
           "platform": "Other / Auxiliary"
         },
         {
-          "name": "BMD-1.1.0-portable-x86.zip",
+          "name": "BMD-1.1.0-arm64.zip",
           "download_count": 2,
-          "size": 24268263,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-x86.zip",
+          "size": 24175303,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-arm64.zip",
           "category": "downloadable",
           "kind": "installer_or_package",
           "platform": "Windows"
         },
         {
-          "name": "BMD-1.1.0-portable.zip",
+          "name": "BMD-1.1.0-chrome-web-store.zip",
           "download_count": 2,
-          "size": 25711152,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable.zip",
+          "size": 454304,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-chrome-web-store.zip",
+          "category": "downloadable",
+          "kind": "browser_extension",
+          "platform": "Browser Extensions"
+        },
+        {
+          "name": "BMD-1.1.0-extension-chromium.zip",
+          "download_count": 2,
+          "size": 455689,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-extension-chromium.zip",
+          "category": "downloadable",
+          "kind": "browser_extension",
+          "platform": "Browser Extensions"
+        },
+        {
+          "name": "BMD-1.1.0-portable-arm64.zip",
+          "download_count": 2,
+          "size": 24176963,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-arm64.zip",
+          "category": "downloadable",
+          "kind": "installer_or_package",
+          "platform": "Windows"
+        },
+        {
+          "name": "BMD-1.1.0-x64.zip",
+          "download_count": 2,
+          "size": 25710104,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x64.zip",
+          "category": "downloadable",
+          "kind": "installer_or_package",
+          "platform": "Windows"
+        },
+        {
+          "name": "BMD-1.1.0-x86.zip",
+          "download_count": 2,
+          "size": 24266607,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x86.zip",
           "category": "downloadable",
           "kind": "installer_or_package",
           "platform": "Windows"
@@ -151,33 +205,6 @@
           "category": "auxiliary",
           "kind": "auxiliary",
           "platform": "Other / Auxiliary"
-        },
-        {
-          "name": "BMD-1.1.0-arm64.zip",
-          "download_count": 1,
-          "size": 24175303,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-arm64.zip",
-          "category": "downloadable",
-          "kind": "installer_or_package",
-          "platform": "Windows"
-        },
-        {
-          "name": "BMD-1.1.0-chrome-web-store.zip",
-          "download_count": 1,
-          "size": 454304,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-chrome-web-store.zip",
-          "category": "downloadable",
-          "kind": "browser_extension",
-          "platform": "Browser Extensions"
-        },
-        {
-          "name": "BMD-1.1.0-extension-chromium.zip",
-          "download_count": 1,
-          "size": 455689,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-extension-chromium.zip",
-          "category": "downloadable",
-          "kind": "browser_extension",
-          "platform": "Browser Extensions"
         },
         {
           "name": "BMD-1.1.0-extension-firefox.xpi",
@@ -297,15 +324,6 @@
           "platform": "macOS (Experimental)"
         },
         {
-          "name": "BMD-1.1.0-portable-arm64.zip",
-          "download_count": 1,
-          "size": 24176963,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-portable-arm64.zip",
-          "category": "downloadable",
-          "kind": "installer_or_package",
-          "platform": "Windows"
-        },
-        {
           "name": "BMD-1.1.0-setup-arm64.exe",
           "download_count": 1,
           "size": 19204523,
@@ -394,24 +412,6 @@
           "category": "auxiliary",
           "kind": "auxiliary",
           "platform": "Other / Auxiliary"
-        },
-        {
-          "name": "BMD-1.1.0-x64.zip",
-          "download_count": 1,
-          "size": 25710104,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x64.zip",
-          "category": "downloadable",
-          "kind": "installer_or_package",
-          "platform": "Windows"
-        },
-        {
-          "name": "BMD-1.1.0-x86.zip",
-          "download_count": 1,
-          "size": 24266607,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.1.0/BMD-1.1.0-x86.zip",
-          "category": "downloadable",
-          "kind": "installer_or_package",
-          "platform": "Windows"
         },
         {
           "name": "LICENSE-flag-icons",
@@ -960,6 +960,25 @@
         "Linux": 16,
         "macOS (Experimental)": 4,
         "Browser Extensions": 10
+      }
+    },
+    {
+      "timestamp": "2026-11-29T06:44:08Z",
+      "total_product_downloads": 69,
+      "total_all_assets": 102,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "release_count": 2,
+      "per_release_product": {
+        "v1.1.0": 32,
+        "v1.0.0": 37
+      },
+      "per_platform_product": {
+        "Windows": 37,
+        "Linux": 16,
+        "macOS (Experimental)": 4,
+        "Browser Extensions": 12
       }
     }
   ],
