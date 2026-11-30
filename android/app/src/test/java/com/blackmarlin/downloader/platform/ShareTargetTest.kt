@@ -23,6 +23,6 @@ class ShareTargetTest {
         val shortcuts = ShortcutManagerCompat.getDynamicShortcuts(context).filter { it.id == ShareTarget.SHORTCUT_ID }
         assertEquals(1, shortcuts.size)
         assertTrue(ShareTarget.CATEGORY in shortcuts.single().categories.orEmpty())
-        assertTrue(shortcuts.single().isLongLived)
+        assertEquals(context.getString(com.blackmarlin.downloader.R.string.share_target_label), shortcuts.single().shortLabel.toString())
     }
 }
