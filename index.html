@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Marlin Downloader for Android: Privacy Policy</title>
+<meta name="description" content="What the Black Marlin Downloader Android app does with your data: no account, no ads, no analytics, no automatic uploads.">
+<style>
+:root { color-scheme: light dark; --bg:#fbfbfa; --fg:#1b1f23; --muted:#58626c; --line:#d9dde1; --accent:#0b5cad; --box:#eef3f8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14171a; --fg:#e8eaec; --muted:#a1abb4; --line:#2e353b; --accent:#7ab7f0; --box:#1c2329; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:46rem; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .4rem; }
+h2 { font-size:1.25rem; margin:2.2rem 0 .5rem; padding-top:.6rem; border-top:1px solid var(--line); }
+p, li { max-width:70ch; }
+a { color:var(--accent); }
+.meta { color:var(--muted); font-size:.95rem; margin:0 0 1.5rem; }
+.box { background:var(--box); border-radius:8px; padding:1rem 1.2rem; margin:1.2rem 0; }
+.box ul { margin:.4rem 0 0; padding-left:1.2rem; }
+table { border-collapse:collapse; width:100%; font-size:.95rem; margin:1rem 0; }
+th, td { text-align:left; vertical-align:top; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; }
+code { font:.9em ui-monospace,Consolas,monospace; }
+@media (max-width:34rem) { body { font-size:16px; } table, thead, tbody, tr, th, td { display:block; } thead { display:none; } td { border:0; padding:.15rem 0; } tr { border-bottom:1px solid var(--line); padding:.6rem 0; } td:first-child { font-weight:600; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Black Marlin Downloader for Android: Privacy Policy</h1>
+<p class="meta">Effective 1 December 2026 · applies to the Android app <code>com.blackmarlin.downloader</code>, version 1.2.4 and later</p>
+
+<div class="box">
+<strong>In short</strong>
+<ul>
+<li>There is <strong>no Black Marlin account</strong>, no advertising, no analytics tracking and no automatic diagnostic upload.</li>
+<li>The app contacts <strong>only the file sources you give it</strong>, to inspect and download the files you ask for.</li>
+<li>Your task list, settings and downloaded files stay <strong>on your device</strong>. We run no server that could receive them.</li>
+<li>Source passwords and tokens, if you enter any, are <strong>encrypted on the device</strong> with a key held in Android Keystore.</li>
+</ul>
+</div>
+
+<p>Black Marlin Downloader (BMD) is free, open-source software. It is published on Google Play by Xolver and maintained by DecoyINDIA; its complete source code is public at <a href="https://github.com/DecoyINDIA/BMD">github.com/DecoyINDIA/BMD</a>, so each statement below can be checked against the code. This policy covers the Android app only. The Windows, Linux and macOS programs and their browser extension have their own page in the project.</p>
+
+<h2>Links and requests</h2>
+<p>You can type a link, share text into Black Marlin, or tap Paste. Clipboard text is read only when you tap Paste. The app does not watch the clipboard, import browser cookies, capture another app's login session, or search your device for download links.</p>
+<p>Review can contact the source to inspect the file before you start downloading. For unencrypted HTTP, the app asks for your explicit consent for that task first, because HTTP can expose the requested address and content to the network. HTTPS certificate checks stay on, and redirects from HTTPS to HTTP are refused.</p>
+<p>The server you choose receives the requests needed to inspect and download your file: the source address, ordinary HTTP request information and your network address. HTTPS protects the contents of a request in transit; it does not hide the request from the server that receives it. If you enter a source credential, that source also receives it in the request's authorization header.</p>
+<p>By default the app uses unmetered networks only. You can choose any network, or allow a single task to use a metered one.</p>
+
+<h2>Information kept on your device</h2>
+<p>The app keeps this in its private storage. None of it is sent to us.</p>
+<table>
+<thead><tr><th>Information</th><th>Why</th><th>How long, and your control</th></tr></thead>
+<tbody>
+<tr><td>Draft link, file name, destination and options</td><td>Restore the editor after rotation</td><td>Discard the draft to clear it. Typed credentials are not saved in instance state.</td></tr>
+<tr><td>Full task address, including any query string</td><td>Inspect, download and recover the file</td><td>Cleared when a save or cancellation finishes. A paused or unresolved task keeps it until you resolve or remove the task.</td></tr>
+<tr><td>Task history</td><td>Show name, source site, state, sizes, times, checksum result</td><td>Stays until you remove the history entry.</td></tr>
+<tr><td>Partly and fully downloaded bytes</td><td>Resume, and retry saving without downloading again</td><td>Kept in the app's no-backup folder; removed after a confirmed save, a safe cancellation or an explicit discard.</td></tr>
+<tr><td>Save journal and destination address</td><td>Recover an interrupted save</td><td>Kept for recovery and history.</td></tr>
+<tr><td>List of saved files</td><td>Show the files the app saved</td><td>"Remove from list" clears the entry; it does not delete the file.</td></tr>
+<tr><td>Preferences and remembered source sites</td><td>Keep your appearance, network, notification and folder choices</td><td>Stored locally; you can forget remembered credentials.</td></tr>
+</tbody>
+</table>
+<p>Clearing a field or deleting a database record is ordinary logical deletion; this policy does not promise forensic erasure from flash storage. Raw signed links can grant access to a file, so the app treats them as private data and leaves them out of notifications and diagnostics.</p>
+
+<h2>Source credentials</h2>
+<p>If a source needs a login, you can enter an HTTP Basic user name and password or a Bearer token. It is sent only to that exact HTTPS site (same scheme, host and port), is never sent over plain HTTP, and does not follow a redirect to a different site. It is stored encrypted with AES-GCM, using a non-exportable key in Android Keystore. You choose whether it is used for one task only or remembered for that site; "Forget" removes a remembered one. The screen masks secrets and blocks screenshots while it is shown.</p>
+
+<h2>Saved files and other apps</h2>
+<p>On Android 10 and later, files are saved to <code>Downloads/BlackMarlin</code> through Android's MediaStore, or to a folder you pick with Android's system folder picker. On older versions you pick a folder first. The app does not ask for access to all your files.</p>
+<p>A folder can belong to a local provider or a cloud service. That provider controls its own storage, syncing and retention, and may upload your saved file independently of Black Marlin's network setting. Choose a local folder if you do not want that. Saved files stay after you remove history, clear the app's data or uninstall; "Delete file" is a separate action that asks the provider to remove the document. When you open or share a saved file, the app you choose receives temporary read access and handles it under its own policy.</p>
+
+<h2>Notifications, backup and permissions</h2>
+<p>Notifications show transfer and recovery status. File names in them are hidden by default, and they never contain credentials or full addresses. The app's private data is excluded from Android cloud backup and device-to-device transfer.</p>
+<p>The app asks for: Internet and network-state access (to download and to follow your network choice); notifications; user-initiated data transfers and a foreground data-sync service (so a download you started can keep running and show progress); wake lock and boot-completed (so the system's work scheduler can resume interrupted work after a restart, which never overrides a stop you chose). It does not ask for contacts, location, camera, microphone, advertising ID or all-files access.</p>
+
+<h2>Diagnostics and support</h2>
+<p>Help and diagnostics builds a report on the device only when you ask. You see a preview before choosing "Share this report"; it goes only to the app you pick. It contains app and Android version, CPU type, task IDs and states, byte counts and error codes, and leaves out full addresses, credentials, file names and private paths. We have no automatic reporting endpoint. The links to project support and source open GitHub in another app, which handles those visits under its own policy; anything you post in a public GitHub issue is public.</p>
+
+<h2>Data safety summary</h2>
+<p>We, the publisher, collect no data from you and operate no server for the app. Data leaves your device only to the file sources, DNS and network services involved in the downloads you ask for, and to providers and apps you choose to save to or share with. The app includes no advertising, analytics or other third-party SDK for tracking.</p>
+
+<h2>Children</h2>
+<p>The app is a general-purpose tool and is not directed at children. We collect no personal information from anyone, children included. Sources you choose to contact have their own rules.</p>
+
+<h2>Deleting your data</h2>
+<p>There is no account to delete. To remove the app's data, clear its storage in Android settings or uninstall it. Files the app already saved stay where they were saved until you delete them.</p>
+
+<h2>Changes</h2>
+<p>If the app starts to use a new service or handle data differently, this page will be updated first and the effective date above changed. Earlier versions are in this page's history on GitHub.</p>
+
+<h2>Contact</h2>
+<p>Email <a href="mailto:subhamjena.j@gmail.com">subhamjena.j@gmail.com</a>, or open an issue at <a href="https://github.com/DecoyINDIA/BMD/issues">github.com/DecoyINDIA/BMD/issues</a>. For anything sensitive, email, or use GitHub's private <a href="https://github.com/DecoyINDIA/BMD/security/advisories/new">security advisory form</a>.</p>
+</main>
+</body>
+</html>
