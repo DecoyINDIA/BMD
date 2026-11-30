@@ -50,7 +50,6 @@ mod playlistdlg;
 mod progress;
 mod properties;
 mod queue;
-mod quota;
 mod regional;
 mod remote;
 mod renderer;

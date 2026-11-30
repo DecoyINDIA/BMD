@@ -1,6 +1,6 @@
 //! The Scheduler (Downloads → Scheduler; notes/ui-spec/scheduler-and-misc.md §1). Light in both
 //! modes, as IDM's. Queues on the left; on the right the selected queue's Schedule and Files in
-//! the queue, or the Download limits page. Edits stay in a draft until Apply, Start now or Close.
+//! the queue. Edits stay in a draft until Apply, Start now or Close.
 
 use chrono::{Datelike, Duration as Days, NaiveDate};
 use egui::{Color32, Pos2, Rect, Sense, Ui, pos2, vec2};
@@ -11,7 +11,6 @@ use crate::icons::Icon;
 use crate::model::{self, Item};
 use crate::queue::{Queue, TurnOff};
 use crate::regional::DateOrder;
-use crate::settings::Settings;
 // Laid out in English pixels: `fill` makes each one where it is on screen, `text` starts at an
 // English pen, and a widget given a screen rect (from `r`) turns it back into its English rect
 // (`winui::rect` both ways) before laying out its inside.
@@ -22,33 +21,12 @@ use crate::winui::{
 
 /// What the app does for the Scheduler.
 pub enum Action {
-    /// The edited queues (in order; new ones appended, deleted ones gone) and Download limits.
+    /// The edited queues (in order; new ones appended, deleted ones gone).
     Apply {
         queues: Vec<Queue>,
-        limits: Limits,
     },
     Start(String),
     Stop(String),
-}
-
-/// Scheduler → Download limits.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Limits {
-    pub on: bool,
-    pub mb: u32,
-    pub hours: u32,
-    pub warn: bool,
-}
-
-impl Limits {
-    pub fn from_settings(s: &Settings) -> Self {
-        Limits {
-            on: s.limits_on,
-            mb: s.limits_mb,
-            hours: s.limits_hours,
-            warn: s.limits_warn,
-        }
-    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -148,12 +126,9 @@ struct Focus {
 pub struct Scheduler {
     queues: Vec<Queue>,
     forms: Vec<Form>,
-    limits: Limits,
-    limits_mb: String,
-    limits_hours: String,
     /// What was last applied: Apply is enabled while the draft differs.
-    applied: (Vec<Queue>, Limits),
-    /// Index into the tree: a queue, or `queues.len()` for Download limits.
+    applied: Vec<Queue>,
+    /// Index into the tree: a queue.
     selected: usize,
     tab: Tab,
     /// The queue list's and the files list's scroll and selection.
@@ -176,7 +151,6 @@ const DY: f32 = 40.0;
 const WAKE_LABEL: &str = crate::i18n::mark("Wake the computer to run this queue");
 
 // i18n: the Scheduler's page (and checkbox) that caps how much is downloaded in a time
-const LIMITS_LABEL: &str = crate::i18n::mark("Download limits");
 
 /// A new queue's proposed name: "Queue # 3".
 fn queue_name(n: usize) -> String {
@@ -207,7 +181,7 @@ fn free_queue_name(queues: &[Queue]) -> String {
 }
 
 impl Scheduler {
-    pub fn new(queues: &[Queue], settings: &Settings) -> Self {
+    pub fn new(queues: &[Queue]) -> Self {
         let mut queues = queues.to_vec();
         for q in &mut queues {
             q.running = false;
@@ -217,12 +191,8 @@ impl Scheduler {
             .iter()
             .map(|q| (q.name.clone(), q.items.clone()))
             .collect();
-        let limits = Limits::from_settings(settings);
         let mut s = Scheduler {
-            limits_mb: limits.mb.to_string(),
-            limits_hours: limits.hours.to_string(),
-            applied: (Vec::new(), limits.clone()),
-            limits,
+            applied: Vec::new(),
             forms,
             queues,
             selected: 0,
@@ -252,25 +222,21 @@ impl Scheduler {
     }
 
     /// The draft as the app would store it.
-    fn state(&self) -> (Vec<Queue>, Limits) {
+    fn state(&self) -> Vec<Queue> {
         let mut queues = self.queues.clone();
         for (q, f) in queues.iter_mut().zip(&self.forms) {
             f.apply_to(q);
         }
-        let mut limits = self.limits.clone();
-        limits.mb = self.limits_mb.parse().unwrap_or(200).max(1);
-        limits.hours = self.limits_hours.parse().unwrap_or(5).max(1);
-        (queues, limits)
+        queues
     }
 
     fn apply(&mut self, actions: &mut Vec<Action>) {
-        let (queues, limits) = self.state();
-        if (&queues, &limits) != (&self.applied.0, &self.applied.1) {
+        let queues = self.state();
+        if queues != self.applied {
             actions.push(Action::Apply {
                 queues: queues.clone(),
-                limits: limits.clone(),
             });
-            self.applied = (queues, limits);
+            self.applied = queues;
         }
     }
 
@@ -290,7 +256,7 @@ impl Scheduler {
                 continue;
             }
             q.items = merge_items(base, &q.items, &now.items);
-            if let Some(a) = self.applied.0.get_mut(k).filter(|a| a.name == q.name) {
+            if let Some(a) = self.applied.get_mut(k).filter(|a| a.name == q.name) {
                 a.items = merge_items(base, &a.items, &now.items);
             }
             *base = now.items.clone();
@@ -475,8 +441,6 @@ impl Scheduler {
                 Tab::Schedule => self.schedule_page(ui, o, wake_error),
                 Tab::Files => self.files_page(ui, o, icons, items),
             }
-        } else {
-            self.limits_page(ui, o);
         }
 
         // ---- bottom buttons -----------------------------------------------------------
@@ -504,10 +468,7 @@ impl Scheduler {
         if btn(ui, row[4], crate::i18n::mark("&Help"), ButtonKind::Normal) {
             crate::help::open_page("queues-and-scheduler.md#the-scheduler-window");
         }
-        let dirty = {
-            let (q, l) = self.state();
-            (&q, &l) != (&self.applied.0, &self.applied.1)
-        };
+        let dirty = self.state() != self.applied;
         // i18n: verb: save the changes
         let apply = btn(ui, row[5], crate::i18n::mark("&Apply"), kind(dirty));
         // i18n: verb: close the window
@@ -553,7 +514,7 @@ impl Scheduler {
         }
     }
 
-    /// The queue list (a tree view in IDM): queues, then Download limits, in the shared row
+    /// The queue list (a tree view in IDM): queues, in the shared row
     /// list. True when Delete is pressed on it.
     fn tree(&mut self, ui: &mut Ui, icons: &mut ShellIcons, rc: Rect) -> bool {
         let queues = &self.queues;
@@ -569,13 +530,11 @@ impl Scheduler {
             16.0,
             &mut self.tree_rows,
             |ui, clip, i, row, look| {
-                let (label, icon) = match queues.get(i) {
-                    Some(q) => (
-                        crate::i18n::t(q.name.as_str()),
-                        if q.sync { "folder_link" } else { "folder" },
-                    ),
-                    None => (crate::i18n::t(LIMITS_LABEL), "folder_delete"),
+                let Some(q) = queues.get(i) else {
+                    return;
                 };
+                let label = crate::i18n::t(q.name.as_str());
+                let icon = if q.sync { "folder_link" } else { "folder" };
                 look.name = label.to_owned();
                 icons.paint_in(
                     ui,
@@ -600,9 +559,7 @@ impl Scheduler {
             && self.tree_rows.type_to(ui, "sched-tree", n, |i| {
                 queues
                     .get(i)
-                    .map_or(crate::i18n::t(LIMITS_LABEL).to_owned(), |q| {
-                        crate::i18n::t(&q.name).to_owned()
-                    })
+                    .map_or(String::new(), |q| crate::i18n::t(&q.name).to_owned())
             })
             && let Some(i) = self.tree_rows.selected
         {
@@ -1169,60 +1126,6 @@ impl Scheduler {
                 }
             }
         }
-    }
-
-    fn limits_page(&mut self, ui: &mut Ui, o: Pos2) {
-        let p = ui.painter().clone();
-        let l = &mut self.limits;
-        winui::checkbox_light(ui, o + vec2(239.0, 33.0), &mut l.on, LIMITS_LABEL, true);
-        let c = if l.on { LIGHT_TEXT() } else { LIGHT_DISABLED() };
-        // The labels end where `text_right(380)` ended them: at 381.
-        let line = |y: f32, baseline: f32, gap: f32| winui::SentenceLine {
-            lead: winui::Lead::Right(o.x + 381.0),
-            lead_baseline: o.y + baseline,
-            boxes: o + vec2(387.0, y),
-            gap,
-            baseline: o.y + baseline,
-        };
-        let boxes = winui::sentence(
-            ui,
-            &p,
-            crate::i18n::t(crate::quota::LIMITS_SENTENCE),
-            &[line(64.0, 77.0, 8.0), line(95.0, 108.0, 11.0)],
-            &[("mb", vec2(36.0, 20.0)), ("hours", vec2(36.0, 20.0))],
-            |p, x, baseline, s| {
-                text(p, x, baseline, s, c);
-            },
-        );
-        winui::number_field(
-            ui,
-            boxes[0],
-            &mut self.limits_mb,
-            1,
-            999_999,
-            l.on,
-            LIGHT_BG(),
-        );
-        winui::number_field(
-            ui,
-            boxes[1],
-            &mut self.limits_hours,
-            1,
-            999,
-            l.on,
-            LIGHT_BG(),
-        );
-        winui::checkbox_light(
-            ui,
-            o + vec2(239.0, 127.0),
-            &mut l.warn,
-            "Show warning before stopping downloads",
-            l.on,
-        );
-        self.limits_mb.retain(|c| c.is_ascii_digit());
-        self.limits_mb.truncate(6);
-        self.limits_hours.retain(|c| c.is_ascii_digit());
-        self.limits_hours.truncate(3);
     }
 
     /// New queue → "Enter queue name" (client 279 × 120).

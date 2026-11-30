@@ -27,6 +27,9 @@ async fn killed_download_resumes_correctly() {
         .arg(bmd_cli::FLAG)
         .args(["get", &s.url("/gen/24M?seed=11"), "-o"])
         .arg(&dest)
+        // The server's 1 MB/s is per connection and the command line now defaults to
+        // unrestricted connections: one keeps the download slow enough to kill midway.
+        .args(["--connections", "1"])
         .stdout(Stdio::null())
         .spawn()
         .unwrap();

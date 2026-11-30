@@ -32,8 +32,6 @@ pub enum TrayCmd {
     Batch,
     /// Add batch download from clipboard (#709).
     BatchClipboard,
-    LimiterOn,
-    LimiterOff,
     Scheduler,
     StartQueue,
     StopQueue,

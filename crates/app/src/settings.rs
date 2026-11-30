@@ -910,17 +910,6 @@ impl Settings {
         }
     }
 
-    /// Connections for a download from `url`: a server exception (Options → Connection), else
-    /// the default; never more than `connection_limit` (a hand-edited file can hold anything).
-    pub fn connections_for(&self, url: &url::Url) -> u32 {
-        let host = url.host_str().unwrap_or("").to_ascii_lowercase();
-        self.conn_exceptions
-            .iter()
-            .find(|(server, _)| host_matches(&host, server))
-            .map_or(self.max_connections, |(_, n)| *n)
-            .clamp(1, self.connection_limit())
-    }
-
     /// The Sites Logins entry for `url`: its site/path is a prefix of the address (without the
     /// scheme); `*.` matches subdomains.
     pub fn site_login(&self, url: &url::Url) -> Option<(String, String)> {
@@ -1000,12 +989,6 @@ impl Settings {
             ratio: None,
             secs: None,
         }
-    }
-
-    /// Torrent settings' upload limit for all torrents together, bytes/s (None: off).
-    pub fn torrent_upload_limit(&self) -> Option<u64> {
-        self.torrent_upload_on
-            .then_some(self.torrent_upload_kb.max(1) * 1024)
     }
 }
 
@@ -1466,29 +1449,21 @@ mod tests {
     }
 
     #[test]
-    fn connection_exceptions_and_proxy() {
-        let mut s = Settings {
-            conn_exceptions: vec![("ftp.slow.org".into(), 1)],
-            ..Settings::default()
-        };
-        let url = |u: &str| url::Url::parse(u).unwrap();
-        assert_eq!(s.connections_for(&url("ftp://ftp.slow.org/a")), 1);
-        assert_eq!(s.connections_for(&url("https://fast.org/a")), 8);
+    fn connection_switch_and_proxy() {
+        let mut s = Settings::default();
         // Beyond 32 only once allowed (issue #12), and never beyond 128.
-        s.max_connections = 100;
-        s.conn_exceptions.push(("big.org".into(), 500));
-        assert_eq!(s.connections_for(&url("https://fast.org/a")), 32);
-        assert_eq!(s.connections_for(&url("https://big.org/a")), 32);
+        assert_eq!(s.connection_limit(), bmd_engine::download::MAX_CONNECTIONS);
         s.many_connections = true;
-        assert_eq!(s.connections_for(&url("https://fast.org/a")), 100);
-        assert_eq!(s.connections_for(&url("https://big.org/a")), 128);
+        assert_eq!(
+            s.connection_limit(),
+            bmd_engine::download::MAX_CONNECTIONS_UNLOCKED
+        );
         // An older settings file has no switch: locked.
         let old: Settings = serde_json::from_str(r#"{"max_connections": 64}"#).unwrap();
         assert!(!old.many_connections);
         // Nor cookies for video sites (#229): off.
         assert_eq!(old.video_cookies(), None);
         assert_eq!(Settings::default().video_cookies(), None);
-        assert_eq!(old.connections_for(&url("https://fast.org/a")), 32);
         // IDM's default: no proxy, but "use the browser's proxy" ticked — the browser's is
         // Windows' (none set there: direct).
         assert_eq!(s.proxy(), bmd_engine::Proxy::System);
