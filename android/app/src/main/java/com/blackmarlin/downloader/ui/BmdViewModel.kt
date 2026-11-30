@@ -30,7 +30,7 @@ data class DownloadDraft(
     val review: LinkReview? = null,
     val destination: UiDestination = UiDestination(),
     val destinationGrantFlags: Int = 0,
-    val networkPolicy: NetworkPolicy = NetworkPolicy.UNMETERED,
+    val networkPolicy: NetworkPolicy = NetworkPolicy.ANY,
     val networkExplicit: Boolean = false,
     val destinationExplicit: Boolean = false,
     val expectedSha256: String = "",
@@ -115,7 +115,7 @@ class BmdViewModel(
             expectedSha256 = savedState["draftSha"] ?: "",
             submissionId = savedState["draftSubmissionId"] ?: UUID.randomUUID().toString(),
             replacementTaskId = savedState["draftReplacementId"],
-            networkPolicy = runCatching { NetworkPolicy.valueOf(savedState["draftNetwork"] ?: "UNMETERED") }.getOrDefault(NetworkPolicy.UNMETERED),
+            networkPolicy = NetworkPolicy.ANY,
             networkExplicit = savedState["draftNetworkExplicit"] ?: false,
             destinationExplicit = savedState["draftDestinationExplicit"] ?: false,
             destination = UiDestination(
@@ -490,7 +490,7 @@ class BmdViewModel(
     fun forgetCredential(origin: String) { dismissDialog(); runCommand(BmdCommand.ForgetCredential(origin)) }
 
     fun updateSettings(settings: UiSettings) = runCommand(BmdCommand.UpdateSettings(settings))
-    fun resetNetworkSettings() = updateSettings(appState.value.settings.copy(defaultNetwork = NetworkPolicy.UNMETERED,
+    fun resetNetworkSettings() = updateSettings(appState.value.settings.copy(defaultNetwork = NetworkPolicy.ANY,
         maxActiveTransfers = 2, segmentsPerTransfer = 2, globalSegmentLimit = 4, perHostLimit = 2, speedLimitBytesPerSecond = 0))
     fun refreshSystemState() = runCommand(BmdCommand.RefreshSystemState, silent = true)
     fun requestNotifications() = showDialog(BmdDialog.Notifications)

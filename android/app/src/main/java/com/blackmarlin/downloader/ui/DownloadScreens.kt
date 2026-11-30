@@ -86,10 +86,6 @@ fun AddLinkScreen(session: BmdSession, model: BmdViewModel) {
                     label = { Text(stringResource(R.string.label_file_name)) },
                     placeholder = { Text("Use source filename") }, singleLine = true, enabled = !session.busy)
                 if (!needsFolder) DestinationRow(draft.destination) { model.destination() }
-                ChoiceRow("Unmetered only", "Wait for an unmetered network.", draft.networkPolicy == NetworkPolicy.UNMETERED,
-                    { if (!session.busy) model.setDraftNetwork(NetworkPolicy.UNMETERED) })
-                ChoiceRow("Any network", "Allow metered data for this download.", draft.networkPolicy == NetworkPolicy.ANY,
-                    { if (!session.busy) model.setDraftNetwork(NetworkPolicy.ANY) })
                 OutlinedTextField(draft.expectedSha256, model::setExpectedSha, Modifier.fillMaxWidth().testTag("download-sha256"),
                     label = { Text("Expected SHA-256 (optional)") }, minLines = 2, maxLines = 3, enabled = !session.busy,
                     isError = !isValidExpectedSha256(draft.expectedSha256),

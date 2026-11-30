@@ -77,11 +77,8 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
         )
         val network = graph.networks.select(request.networkPolicy, request.allowMeteredOnce)
         if (network == null) {
-            if (request.networkPolicy == NetworkPolicy.UNMETERED && !request.allowMeteredOnce && graph.networks.anyNetwork()) {
-                throw BmdUiException("Only a metered network is available. Allow it for this download or wait for an unmetered connection.", BmdUiException.Recovery.METERED_CONSENT)
-            }
             if (reel != null) throw BmdUiException("Connect to an allowed network to download this Reel.")
-            return@withContext LinkReview(input.url, input.origin, name, existingTaskId = dao.duplicate(input.url)?.id)
+            return@withContext LinkReview(input.url, input.origin, name, warning = "Offline. The file will be checked when an allowed network is available.", existingTaskId = dao.duplicate(input.url)?.id)
         }
         val lease = graph.networks.admit(network, request.networkPolicy, request.allowMeteredOnce)
             ?: throw BmdUiException("The allowed network changed. Check the link again.")

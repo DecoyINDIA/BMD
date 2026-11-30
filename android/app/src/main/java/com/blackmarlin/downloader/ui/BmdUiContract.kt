@@ -95,7 +95,7 @@ data class UiFile(
 )
 
 data class UiSettings(
-    val defaultNetwork: NetworkPolicy = NetworkPolicy.UNMETERED,
+    val defaultNetwork: NetworkPolicy = NetworkPolicy.ANY,
     val maxActiveTransfers: Int = 2,
     val segmentsPerTransfer: Int = 2,
     val globalSegmentLimit: Int = 4,

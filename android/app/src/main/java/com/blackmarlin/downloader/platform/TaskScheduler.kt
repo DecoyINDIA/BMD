@@ -37,7 +37,7 @@ class TaskScheduler(private val graph: BmdGraph) {
                 val extras = PersistableBundle().apply { putString(TASK, task.id); putLong(EPOCH, task.scheduleEpoch) }
                 val job = JobInfo.Builder(task.jobId, ComponentName(context, TransferJobService::class.java))
                     .setUserInitiated(true).setExtras(extras)
-                    .setRequiredNetworkType(if (task.networkPolicy == "UNMETERED" && !task.allowMeteredOnce) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setEstimatedNetworkBytes(task.totalBytes?.let { (it - task.checkpointBytes).coerceAtLeast(0) } ?: JobInfo.NETWORK_BYTES_UNKNOWN.toLong(), JobInfo.NETWORK_BYTES_UNKNOWN.toLong())
                     .build()
                 val pending = jobs.getPendingJob(task.jobId)
@@ -51,7 +51,7 @@ class TaskScheduler(private val graph: BmdGraph) {
                 holdLocked(task, "WAITING_ANDROID", "Open Black Marlin and tap Resume to start this transfer.")
                 return@withLock
             }
-            val constraints = Constraints.Builder().setRequiredNetworkType(if (task.networkPolicy == "UNMETERED" && !task.allowMeteredOnce) NetworkType.UNMETERED else NetworkType.CONNECTED).build()
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             val request = OneTimeWorkRequestBuilder<TransferWorker>().setInputData(data(task)).setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).addTag("bmd-transfer").build()
             work.enqueueUniqueWork(networkName(task), ExistingWorkPolicy.KEEP, request)
