@@ -12,6 +12,7 @@ issue, where the details and the discussion are. Released changes are in
 
 - ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 stream through Android HTTPS and use the existing verification and save flow.
 - ✅ Black Marlin appears in the top row of the system share sheet (Direct Share), so a link shared from Instagram, X, YouTube or TikTok reaches it in one tap.
+- ✅ No limits of our own, on desktop and Android: no cap on speed, connections, concurrent downloads or data. The speed limiter, Download limits and connection exceptions settings, dialogs and pages are gone, along with their docs and website page; the engine's own rate limiter stays, unused by the app. Older items below that mention these limits describe what shipped before 1.2.3.
 
 ## Version 0.5.0
 

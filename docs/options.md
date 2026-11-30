@@ -64,13 +64,10 @@ BMD doesn't use a temporary folder: every connection writes straight into the fi
 
 ## Connection
 
-![Options on its Connection page: connections per download, the network adapter and per-server exceptions](images/help/options-connection.webp)
-*Connection: how many connections, through which network adapter.*
+![Options on its Connection page: the network adapter and the DNS list](images/help/options-connection.webp)
+*Connection: through which network adapter, and the DNS.*
 
-- **Default max. conn. number** — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.
-- **Allow more than 32 connections** — raises the most to 128, for the number above and for the exceptions. Most servers allow far fewer from one address; BMD notices and asks those for fewer. Turned off again, any higher number comes back to 32.
-- **Exceptions** — a different number for some servers. **New** adds one (the server's name and the number of connections); **Edit** and **Delete** change or remove the selected one. Rows marked **(auto)** are limits BMD learned by itself from servers that refused more connections. They can't be edited and fade away by themselves.
-- **Download limits** — download no more than a set amount every few hours. The same setting is in the Scheduler; see [Queues and the Scheduler](queues-and-scheduler.md#download-limits).
+- **No limits** — BMD sets no limit of its own on download speed, connections or data. A server may still limit what it sends.
 - **DNS** — which DNS turns the servers' names into addresses for BMD's downloads, its own downloads (helpers, updates) and FTP. **The system's DNS** is the default (on Windows 11 it can already be encrypted, in Windows' own network settings). Or pick **Cloudflare**, **Google**, **Quad9**, **AdGuard** or **NextDNS**, or **Another DNS...** to type your own; **Settings...** chooses how it's asked:
   - **DNS over HTTPS** (the default) or **DNS over TLS**: encrypted, so nobody on the way sees or changes the names you look up.
   - **Plain DNS**: not encrypted. BMD asks it over TCP, never UDP, so it never needs a firewall exception.
@@ -179,7 +176,6 @@ Control BMD from your phone or another computer on the local network: see
 
 A few settings live outside this window:
 
-- **Downloads → Speed Limiter → Settings...** — speed limits. See [Connections and speed](connections-and-speed.md#speed-limiter).
 - **Tasks → Torrent settings...** — sharing and file associations, and whether the browser hands `.torrent` downloads to BMD. See [Torrents](torrents.md#torrent-settings).
 - **View → Appearance**, **Draw with**, **Interface size** and **Language**. See [Getting started](getting-started.md#light-and-dark) and [Troubleshooting](troubleshooting.md).
 - **Help → Check for updates...** — **Check for updates at every start** is in that window.

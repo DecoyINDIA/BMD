@@ -271,9 +271,9 @@ id = "scheduler"
 page = "queues-and-scheduler.md"
 under = "The Scheduler window"
 take = "scheduler"
-marks = [{ at = "Main download queue", side = "right" }, { at = "Download limits", side = "right" }, { at = "TabItem:Schedule", side = "top" }, { at = "Files in the queue", side = "top" }]
-alt = "The Scheduler: the queues on the left with Download limits, the selected queue's Schedule tab on the right"
-caption = "1 the queues, 2 Download limits, 3 the queue's schedule, 4 its files."
+marks = [{ at = "Main download queue", side = "right" }, { at = "TabItem:Schedule", side = "top" }, { at = "Files in the queue", side = "top" }]
+alt = "The Scheduler: the queues on the left, the selected queue's Schedule tab on the right"
+caption = "1 the queues, 2 the queue's schedule, 3 its files."
 
 # ---- Download list ------------------------------------------------------------------------------
 
@@ -514,14 +514,6 @@ crop = [218, 316, 420, 122]
 ring = ["CheckBox:Turn off computer when done"]
 alt = "The Scheduler's choices for when the queue is done, Turn off computer when done among them"
 caption = "When the queue is done: open a file, quit BMD, or turn the computer off."
-
-[[shot]]
-id = "speed-limiter"
-page = "guide-keep-speed-for-everything-else.md"
-under = "Cap BMD as a whole (recommended)"
-take = "speedlimit"
-alt = "Speed Limiter settings: the maximum speed for all downloads"
-caption = "Downloads → Speed Limiter → Settings...: one speed for all of BMD."
 
 [[shot]]
 id = "usb-save-to"

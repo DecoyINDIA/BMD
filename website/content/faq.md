@@ -79,11 +79,11 @@ Yes. Copy a link to a file and BMD offers to download it at once (**Options → 
 
 ### Why is BMD faster than a browser? {#why-faster}
 
-A browser fetches a file over one connection. BMD asks the server for several parts of the file at once, up to 32 connections (128 if you allow it), and keeps re-splitting: when a connection finishes its part, it takes over half of the biggest part still left, so no slow connection holds up the end. It also remembers servers that refuse extra connections and stops asking them. See [Connections and speed](/help/connections-and-speed.html).
+A browser fetches a file over one connection. BMD asks the server for several parts of the file at once, over several connections, and keeps re-splitting: when a connection finishes its part, it takes over half of the biggest part still left, so no slow connection holds up the end. It also remembers servers that refuse extra connections and stops asking them. See [Connections and speed](/help/connections-and-speed.html).
 
 ### How many connections does it use? {#connections}
 
-Eight per download by default, and up to 32 if you choose in **Options → Connection**, or 128 after ticking **Allow more than 32 connections** there. BMD uses fewer when a server allows fewer, and only one when a server can't send parts of a file at all.
+BMD sets no limit of its own: it splits a file over as many connections as the server allows, and uses only one when a server can't send parts of a file at all.
 
 ### Can it resume broken downloads? {#resume}
 
@@ -91,7 +91,7 @@ Yes. BMD writes its progress as it goes, so after a lost connection, a crash or 
 
 ### Can I limit the download speed? {#speed-limit}
 
-Yes: for one download from its progress window, or for everything with **Downloads → Speed Limiter**. See [Keep some speed for everything else](/help/guide-keep-speed-for-everything-else.html).
+No: BMD sets no limit of its own on download speed, connections or data. To keep some speed for other things on your network, use your router's quality-of-service (QoS) settings, or pause a download from its progress window.
 
 ### Can it download overnight or on a schedule? {#schedule}
 

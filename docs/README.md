@@ -26,7 +26,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 
 ## Speed and connections
 
-- **[Connections and speed](connections-and-speed.md)** — the progress window, how BMD splits a file over several connections, resuming, and the Speed Limiter.
+- **[Connections and speed](connections-and-speed.md)** — the progress window, how BMD splits a file over several connections, and resuming.
 
 ## Video and torrents
 
@@ -52,7 +52,6 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Catch downloads from your browser](guide-catch-browser-downloads.md)** — set up the extension so clicked downloads go to BMD.
 - **[Download overnight](guide-download-overnight.md)** — queue files and let the Scheduler start them at night.
 - **[Resume a broken download](guide-resume-broken-download.md)** — continue after a cut connection, a crash or an expired link.
-- **[Keep some speed for everything else](guide-keep-speed-for-everything-else.md)** — cap BMD so browsing and calls stay smooth.
 - **[Download a video from a page](guide-video-from-page.md)** — pick a quality and save a video.
 - **[Carry BMD on a USB stick](guide-usb-stick.md)** — the portable copy, with downloads saved to the stick.
 - **[Find a download in a long list](guide-find-in-long-list.md)** — Find, Find Next and column filters.

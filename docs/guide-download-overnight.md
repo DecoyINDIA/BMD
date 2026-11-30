@@ -33,11 +33,10 @@ The **Q** column now shows a queue icon for each of them.
 ![The Scheduler's Schedule tab: Start download at, Once at or Daily, and Stop download at](images/help/overnight-start.webp)
 *1 the start time, 2 once or daily, 3 a stop time if you want one.*
 
-## 3. Choose how many run at once
+## 3. Check the order
 
 1. Open the **Files in the queue** tab.
-2. Set **Download [N] files at the same time**. Four is the default. Use 1 to download them one by one.
-3. The list shows the order they will run in. Use the arrow buttons under it to move a download up or down.
+2. The queue starts every ready download at the same time. The list shows the order they will run in. Use the arrow buttons under it to move a download up or down.
 
 ## 4. Decide what happens at the end (optional)
 
@@ -60,5 +59,4 @@ At the start time the queue starts on its own. In the morning, the finished file
 ## Next steps
 
 - [Everything the Scheduler can do →](queues-and-scheduler.md)
-- [Keep some speed for everything else →](guide-keep-speed-for-everything-else.md)
 - [If the queue didn't start →](troubleshooting.md#the-scheduler-didnt-start-the-queue)
