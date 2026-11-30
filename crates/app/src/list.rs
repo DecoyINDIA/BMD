@@ -1921,8 +1921,9 @@ mod tests {
     fn moving_a_column_right_and_left() {
         let mut st = ListState::default();
         let cols = spans(&st);
-        // Drop "File Name" (slot 0) at the boundary after "Size" (x = 62 + 150 + 20 + 75 = 307).
-        move_column(&mut st, &cols, 0, 308.0);
+        // Drop "File Name" at the boundary after "Size".
+        let after_size = cols.iter().find(|c| c.0 == 2).unwrap().2 + 1.0;
+        move_column(&mut st, &cols, 0, after_size);
         assert_eq!(st.order[..5], [SOURCE, 1, 2, 0, 3]);
         let cols = spans(&st);
         // And to the very left.

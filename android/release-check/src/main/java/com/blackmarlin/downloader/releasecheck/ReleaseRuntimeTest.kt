@@ -69,13 +69,12 @@ class ReleaseRuntimeTest {
             assertEquals("The installed APK must be the CI-verified, ephemeral-signed release payload",
                 releaseApkSha, File(context.applicationInfo.sourceDir).inputStream().use { hash(it).first })
 
-            phase = "allow-network-through-settings"
+            phase = "save-network-settings"
             val launch = requireNotNull(context.packageManager.getLaunchIntentForPackage(TARGET_PACKAGE))
             context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             await(By.pkg(TARGET_PACKAGE), 20_000)
             clickText("Settings")
             clickText("Network and performance", mergedRow = true)
-            clickText("Any network", mergedRow = true)
             clickText("Save defaults")
             await(By.textContains("Settings saved"), 10_000)
 

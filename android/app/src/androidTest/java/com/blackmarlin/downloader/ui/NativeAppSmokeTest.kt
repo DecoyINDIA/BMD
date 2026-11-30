@@ -8,7 +8,7 @@ import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -143,7 +143,7 @@ class NativeAppSmokeTest {
             compose.waitUntil(15_000) { compose.onAllNodesWithText("Settings saved.", substring = true).fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Network and performance").performScrollTo().performClick()
-            compose.onNodeWithText("Default network").assertExists()
+            compose.onNodeWithText("Concurrent downloads").assertExists()
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Help and diagnostics").performScrollTo().performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("screen-help").fetchSemanticsNodes().isNotEmpty() }
@@ -167,12 +167,8 @@ class NativeAppSmokeTest {
         compose.onNodeWithTag("download-url").assertTextContains(unsupportedUrl)
         assertEquals(before, graph.repository.state.value.tasks.map { it.id }.toSet())
 
-        // Explicit Review remains a separate validation path with its own user-facing copy.
-        compose.onNodeWithTag("download-start").performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntil(10_000) {
-            compose.onAllNodesWithText("Enter a complete HTTP or HTTPS link", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Enter a complete HTTP or HTTPS link", substring = true).assertExists()
+        // Unsupported schemes cannot be submitted from the editor.
+        compose.onNodeWithTag("download-start").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("screen-add_link").assertExists()
         compose.onNodeWithTag("download-url").assertTextContains(unsupportedUrl)
         assertEquals(before, graph.repository.state.value.tasks.map { it.id }.toSet())
@@ -312,7 +308,6 @@ class NativeAppSmokeTest {
                 compose.onNodeWithText("Download options").performScrollTo().performClick()
             compose.onNodeWithText("Download/BmdDeviceTest", substring = false).assertExists()
             compose.onNodeWithTag("download-filename").performScrollTo().performTextReplacement("bmd-saf-test-${UUID.randomUUID()}.bin")
-            compose.onNodeWithText("Any network", substring = false).performScrollTo().performClick()
             compose.onNodeWithTag("download-sha256").performScrollTo().performTextReplacement(expectedHash)
             submitFixture(url, before)
             compose.waitUntil(15_000) { graph.repository.state.value.tasks.any { it.id !in before } || hasText("Save another copy") }
