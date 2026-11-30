@@ -5,6 +5,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-30
+
+### Changed
+
+- **Android:** Updated the Quick Download widget design, feedback and horizontal resizing.
+
 ## [1.2.0] - 2026-11-30
 
 ### Changed

@@ -71,6 +71,7 @@
     </plurals>
     <string name="quick_download_widget">Quick Download</string>
     <string name="quick_download_url">File URL</string>
+    <string name="quick_download_paste">Paste link</string>
     <string name="quick_download_action">Download</string>
     <string name="quick_download_success">Downloaded successfully</string>
     <string name="quick_download_preparing">Preparing download</string>

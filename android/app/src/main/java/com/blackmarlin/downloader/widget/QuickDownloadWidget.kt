@@ -131,14 +131,14 @@ class QuickDownloadWidgets(private val context: Context, private val store: BmdU
         )
         manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.quick_download_widget).apply {
             setViewVisibility(R.id.quick_download_form, if (face == Face.Idle) View.VISIBLE else View.GONE)
-            setViewVisibility(R.id.quick_download_progress, if (face is Face.Progress) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.quick_download_progress_panel, if (face is Face.Progress) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.quick_download_success, if (face == Face.Success) View.VISIBLE else View.GONE)
             setOnClickPendingIntent(R.id.quick_download_url, openAndPaste)
             setOnClickPendingIntent(R.id.quick_download_button, open)
-            setOnClickPendingIntent(R.id.quick_download_progress, open)
+            setOnClickPendingIntent(R.id.quick_download_progress_panel, open)
             if (face is Face.Progress) {
                 setProgressBar(R.id.quick_download_progress, 100, face.percent ?: 0, face.percent == null)
-                setContentDescription(R.id.quick_download_progress, face.label)
+                setTextViewText(R.id.quick_download_progress_label, face.label)
             }
         })
     }

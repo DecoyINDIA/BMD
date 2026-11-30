@@ -10,15 +10,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -28,6 +23,7 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,14 +34,17 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,23 +61,20 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -185,7 +181,8 @@ private enum class PanelFace { FORM, PROGRESS, SUCCESS }
 private val mint = Color(0xFFACF6E6)
 private val ice = Color(0xFFEDF8FF)
 private val mist = Color(0xFFCAD9EA)
-private val glassShape = RoundedCornerShape(30.dp)
+private val glassShape = RoundedCornerShape(20.dp)
+private val controlShape = RoundedCornerShape(8.dp)
 // Native adaptation of the liquid-glass skill's tint, bright upper rim and subtle prism fringe.
 private val glassTint = Brush.linearGradient(
     listOf(Color(0xEE3A4663), Color(0xF21B263C), Color(0xED243447)),
@@ -223,30 +220,45 @@ private fun DownloadPanel(
 
     Box(Modifier.fillMaxSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } }) {
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.Bottom,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedContent(
                 targetState = face,
                 transitionSpec = {
-                    if (reducedMotion) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    else (fadeIn(tween(220, delayMillis = 65)) + scaleIn(
-                        spring(dampingRatio = .66f, stiffness = Spring.StiffnessLow),
-                        initialScale = if (targetState == PanelFace.SUCCESS) .82f else .96f,
-                    )) togetherWith (fadeOut(tween(125)) + scaleOut(tween(145), targetScale = .96f))
+                    val duration = if (reducedMotion) 0 else 150
+                    fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))
                 },
                 label = "Quick download",
             ) { shown ->
-                Box(
-                    modifier = Modifier.widthIn(max = 392.dp).fillMaxWidth()
+                Column(
+                    modifier = Modifier.widthIn(max = 344.dp).fillMaxWidth()
                         .pointerInput(Unit) { detectTapGestures { } }
-                        .shadow(18.dp, glassShape).clip(glassShape).background(glassTint)
-                        .border(1.dp, glassRim, glassShape).padding(16.dp)
-                        .heightIn(min = 62.dp),
-                    contentAlignment = Alignment.Center,
+                        .clip(glassShape).background(glassTint).border(1.dp, glassRim, glassShape)
+                        .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
                 ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.quick_download_widget),
+                            modifier = Modifier.weight(1f),
+                            color = ice,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = stringResource(R.string.action_close),
+                                modifier = Modifier.size(18.dp),
+                                tint = mist,
+                            )
+                        }
+                    }
                     when (shown) {
                         PanelFace.FORM -> {
                             LaunchedEffect(Unit) {
@@ -265,7 +277,7 @@ private fun DownloadPanel(
                                     }
                                 }
                             }
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OutlinedTextField(
                                     value = url, onValueChange = onUrlChange,
                                     modifier = Modifier.fillMaxWidth().focusRequester(focus)
@@ -282,7 +294,7 @@ private fun DownloadPanel(
                                     supportingText = error?.let { message ->
                                         { Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                                     },
-                                    shape = RoundedCornerShape(17.dp),
+                                    shape = controlShape,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = ice, unfocusedTextColor = ice,
                                         focusedContainerColor = Color(0x67202C43), unfocusedContainerColor = Color(0x58202C43),
@@ -293,14 +305,27 @@ private fun DownloadPanel(
                                 )
                                 Button(
                                     onClick = ::download, enabled = url.isNotBlank(),
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                    modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp),
+                                    shape = controlShape,
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = mint, contentColor = Color(0xFF102E2C)),
-                                ) { Text(stringResource(R.string.quick_download_action), fontWeight = FontWeight.Bold) }
+                                ) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_quick_download_arrow),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        stringResource(R.string.quick_download_action),
+                                        modifier = Modifier.padding(start = 8.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                }
                             }
                         }
-                        PanelFace.PROGRESS -> {
-                            val bar = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
-                                .semantics { stateDescription = progressLabel }
+                        PanelFace.PROGRESS -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(progressLabel, color = mist, style = MaterialTheme.typography.bodyMedium)
+                            val bar = Modifier.fillMaxWidth()
                             val track = Color(0xFF4B6079)
                             if (progress != null) LinearProgressIndicator(progress = { progress }, modifier = bar, color = mint, trackColor = track)
                             else LinearProgressIndicator(modifier = bar, color = mint, trackColor = track)
@@ -310,21 +335,16 @@ private fun DownloadPanel(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(
-                                Modifier.size(40.dp).background(Color(0x302AE9C8), CircleShape)
-                                    .border(1.dp, glassRim, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Canvas(Modifier.size(19.dp)) {
-                                    val joint = Offset(size.width * .42f, size.height * .68f)
-                                    drawLine(mint, Offset(size.width * .19f, size.height * .46f), joint, 2.dp.toPx(), StrokeCap.Round)
-                                    drawLine(mint, joint, Offset(size.width * .83f, size.height * .28f), 2.dp.toPx(), StrokeCap.Round)
-                                }
-                            }
+                            Icon(
+                                painterResource(R.drawable.ic_quick_download_check),
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp).background(Color(0x302AE9C8), controlShape)
+                                    .border(1.dp, glassRim, controlShape).padding(7.dp),
+                                tint = mint,
+                            )
                             Text(
                                 stringResource(R.string.quick_download_success), color = ice,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.bodyLarge,
                             )
                         }
                     }
