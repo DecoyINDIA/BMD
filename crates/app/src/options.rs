@@ -35,8 +35,6 @@ const SOUND_EVENTS: [&str; 4] = [
 enum Sub {
     /// Sites Logins → New / Edit: (row being edited, site/path, user, password).
     Login(Option<usize>, String, String, String),
-    /// Connection → New / Edit exception: (row, server, number).
-    Exception(Option<usize>, String, String),
     /// General → Download panels → Edit...: (the button over videos on, its size Compact
     /// (#1278), the sites it stays off, what Export / Import said).
     Panels(bool, bool, String, String),
@@ -202,8 +200,7 @@ pub struct OptionsDialog {
     /// File types → "Don't take files smaller than", as typed (KB).
     min_kb: String,
     hours: String,
-    /// The exceptions' and site logins' lists: scroll and selection.
-    exc_rows: winui::RowList,
+    /// The site logins' list: scroll and selection.
     login_rows: winui::RowList,
     /// Accounts' list (#44).
     account_rows: winui::RowList,
@@ -214,8 +211,6 @@ pub struct OptionsDialog {
     cat_edit: Option<crate::categories::CategoryDialog>,
     /// Save to → Restore the built-in categories: its question (#93).
     restore_ask: Option<crate::dialogs::Confirm>,
-    /// Connection caps the engine learned, shown as "(auto)" rows under Exceptions.
-    learned: Vec<(String, u32)>,
     /// 7-Zip's program (Archives: RAR goes through it), looked for when the window opens.
     seven_zip: Option<std::path::PathBuf>,
     /// HatchZip's command line program (Archives: extract in place), looked for with 7-Zip.
@@ -308,11 +303,7 @@ impl OptionsDialog {
         self
     }
 
-    pub fn new(
-        settings: &Settings,
-        downloads: &std::path::Path,
-        learned: Vec<(String, u32)>,
-    ) -> Self {
+    pub fn new(settings: &Settings, downloads: &std::path::Path) -> Self {
         let s = settings.clone();
         OptionsDialog {
             from: s.clone(),
@@ -325,14 +316,12 @@ impl OptionsDialog {
             s,
             page: 0,
             category: 0,
-            exc_rows: Default::default(),
             login_rows: Default::default(),
             account_rows: Default::default(),
             sound_rows: Default::default(),
             sub: None,
             cat_edit: None,
             restore_ask: None,
-            learned,
             seven_zip: crate::extractq::seven_zip(),
             hatch_zip: crate::extractq::hatch_zip(),
             adapters: None,
@@ -1454,9 +1443,14 @@ impl OptionsDialog {
             399.0,
         );
         winui::fit(
-            ui, &p, o.x + 21.0, o.y + 120.0,
+            ui,
+            &p,
+            o.x + 21.0,
+            o.y + 120.0,
             crate::i18n::t("Downloads have no app-imposed connection, speed, or data limits."),
-            LIGHT_TEXT(), o.x + 399.0, "no-download-limits",
+            LIGHT_TEXT(),
+            o.x + 399.0,
+            "no-download-limits",
         );
         // DNS (#36): who answers the names; the details in Settings....
         // i18n: label before the choice of DNS (the service that turns names into addresses)
@@ -3261,75 +3255,6 @@ impl OptionsDialog {
                         match row {
                             Some(i) => self.s.site_logins[i] = entry,
                             None => self.s.site_logins.push(entry),
-                        }
-                    }
-                    Outcome::Closed => {}
-                }
-            }
-            Sub::Exception(row, mut server, mut number) => {
-                let limit = self.s.connection_limit();
-                let title = if row.is_some() {
-                    crate::i18n::mark("Edit exception")
-                } else {
-                    crate::i18n::mark("New exception")
-                };
-                let out = window(
-                    ctx,
-                    "opt-exception",
-                    title,
-                    [300.0, 118.0],
-                    false,
-                    LIGHT_BG(),
-                    |ui, o| {
-                        let p = ui.painter().clone();
-                        // i18n: noun: label before a server name
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 26.0,
-                            crate::i18n::t("Server:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::edit_light(
-                            ui,
-                            r(o, 78.0, 12.0, 210.0, 23.0),
-                            &mut server,
-                            true,
-                            false,
-                        );
-                        // i18n: label before the number of connections allowed
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 57.0,
-                            crate::i18n::t("Connections:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::spin_box(
-                            ui,
-                            r(o, 78.0, 43.0, 60.0, 23.0),
-                            &mut number,
-                            1,
-                            u64::from(limit),
-                            true,
-                            "opt-exception-number",
-                        );
-                        let in_range = number
-                            .parse::<u32>()
-                            .is_ok_and(|n| (1..=limit).contains(&n));
-                        ok_cancel(ui, o, 136.0, 85.0, !server.trim().is_empty() && in_range)
-                    },
-                );
-                match out {
-                    Outcome::Open => self.sub = Some(Sub::Exception(row, server, number)),
-                    Outcome::Done(()) => {
-                        let entry = (
-                            server.trim().to_owned(),
-                            number.parse().unwrap_or(1).clamp(1, limit),
-                        );
-                        match row {
-                            Some(i) => self.s.conn_exceptions[i] = entry,
-                            None => self.s.conn_exceptions.push(entry),
                         }
                     }
                     Outcome::Closed => {}
@@ -5206,7 +5131,7 @@ mod tests {
             show_progress: false,
             ..Settings::default()
         };
-        let mut dlg = OptionsDialog::new(&settings, std::path::Path::new("."), Vec::new());
+        let mut dlg = OptionsDialog::new(&settings, std::path::Path::new("."));
         let mut edit = Rect::NOTHING;
         frame(&ctx, Vec::new(), |ui| {
             let (x, w) =

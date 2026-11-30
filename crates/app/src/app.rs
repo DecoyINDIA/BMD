@@ -537,8 +537,6 @@ enum Cmd {
     /// Show or hide a list column (data slot).
     ToggleColumn(usize),
     /// Downloads → Speed Limiter.
-    LimiterOn,
-    LimiterOff,
     LimiterSettings,
     /// Downloads → Scheduler (also the toolbar button).
     Scheduler,
@@ -1287,7 +1285,6 @@ pub struct App {
     snooze: crate::finish::Snooze,
     snoozed_finished: u64,
     settings: Settings,
-    speed_settings: Option<dialogs::SpeedSettings>,
     scheduler: Option<crate::scheduler::Scheduler>,
     options: Option<crate::options::OptionsDialog>,
     /// Downloads to finish off once stopped: Download File Info was cancelled after an early
@@ -1441,12 +1438,6 @@ pub struct App {
     turn_off: Option<dialogs::TurnOffCountdown>,
     /// The global speed cap shared by every download (Speed Limiter settings).
     global: std::sync::Arc<bmd_engine::limiter::Limiter>,
-    /// Connection caps learned per host, shared by every download.
-    host_limits: std::sync::Arc<bmd_engine::hosts::HostLimits>,
-    /// Scheduler → Download limits: traffic in the window, and what the limit holds back.
-    quota: crate::quota::Quota,
-    /// "Show warning before stopping downloads": the notice, while open.
-    limit_notice: Option<dialogs::LimitNotice>,
     /// The notification-area icon (created on the first frame), the window hidden in it, and
     /// a real exit under way (closing the window otherwise only hides it, as IDM does).
     tray: Option<crate::tray::Tray>,
@@ -2051,7 +2042,6 @@ impl App {
             snooze: crate::finish::Snooze::from_saved(settings.complete_snoozed_until, unix_now()),
             snoozed_finished: 0,
             settings,
-            speed_settings: None,
             scheduler: None,
             options: None,
             category_dlg: None,
@@ -2130,9 +2120,6 @@ impl App {
             deferred_torrent_queue,
             turn_off: None,
             global: std::sync::Arc::new(bmd_engine::limiter::Limiter::new(None)),
-            host_limits: Default::default(),
-            quota: Default::default(),
-            limit_notice: None,
             batch_clip: None,
             tray: None,
             #[cfg(target_os = "linux")]
@@ -4202,16 +4189,6 @@ impl App {
         self.stop(id);
         self.adapter_paused.retain(|x| *x != id);
         self.limit_restarts.retain(|x| *x != id);
-        if let Some(at) = self.quota.held.iter().position(|x| *x == id) {
-            self.quota.held.remove(at);
-            if let Some(item) = self.item(id)
-                && item.live.is_none()
-                && item.status == Status::Queued
-            {
-                item.status = Status::Stopped;
-            }
-            self.dirty = true;
-        }
     }
 
     /// Downloads waiting to start again by themselves: for the network adapter (#35), a new
@@ -4220,7 +4197,6 @@ impl App {
     fn restarts_pending(&self) -> Vec<u64> {
         let mut ids = self.adapter_paused.clone();
         ids.extend(&self.limit_restarts);
-        ids.extend(&self.quota.held);
         ids.extend(self.video_places.waiting_ids());
         ids
     }
@@ -4779,8 +4755,6 @@ impl App {
                 TrayCmd::AddUrl => Cmd::AddUrl,
                 TrayCmd::Batch => Cmd::Batch,
                 TrayCmd::BatchClipboard => Cmd::BatchClipboard,
-                TrayCmd::LimiterOn => Cmd::LimiterOn,
-                TrayCmd::LimiterOff => Cmd::LimiterOff,
                 TrayCmd::Scheduler => Cmd::Scheduler,
                 TrayCmd::StartQueue => Cmd::StartQueue(0),
                 TrayCmd::StopQueue => Cmd::StopQueue(0),
@@ -7327,7 +7301,7 @@ impl App {
         use crate::scheduler::Action;
         let index = |queues: &[Queue], name: &str| queues.iter().position(|q| q.name == name);
         match a {
-            Action::Apply { queues, limits } => {
+            Action::Apply { queues } => {
                 // A running queue the Scheduler deleted stops first (its downloads stay).
                 for q in 0..self.queues.len() {
                     if self.queues[q].running
@@ -7355,10 +7329,6 @@ impl App {
                 for q in &mut self.queues {
                     q.running = running.contains(&q.name);
                 }
-                self.settings.limits_on = limits.on;
-                self.settings.limits_mb = limits.mb;
-                self.settings.limits_hours = limits.hours;
-                self.settings.limits_warn = limits.warn;
                 self.dirty = true;
             }
             Action::Start(name) => {
@@ -7818,11 +7788,6 @@ impl App {
                 }
             }
             Cmd::ToggleColumn(i) => self.list.visible[i] = !self.list.visible[i],
-            Cmd::LimiterOn | Cmd::LimiterOff => {
-                self.settings.speed_limit_on = false;
-                self.apply_speed_limit();
-                self.dirty = true;
-            }
             Cmd::LimiterSettings => {}
             Cmd::Find => {
                 if self.find.is_none() {
@@ -7928,12 +7893,8 @@ impl App {
             Cmd::Options => {
                 if self.options.is_none() {
                     self.options = Some(
-                        crate::options::OptionsDialog::new(
-                            &self.settings,
-                            &self.downloads,
-                            self.host_limits.learned(),
-                        )
-                        .with_remote(self.remote.clone()),
+                        crate::options::OptionsDialog::new(&self.settings, &self.downloads)
+                            .with_remote(self.remote.clone()),
                     );
                 } else {
                     dialogs::raise(ctx, dialogs::dialog_viewport("options"));
@@ -7941,18 +7902,15 @@ impl App {
             }
             Cmd::Scheduler => {
                 if self.scheduler.is_none() {
-                    self.scheduler = Some(crate::scheduler::Scheduler::new(
-                        &self.queues,
-                        &self.settings,
-                    ));
+                    self.scheduler = Some(crate::scheduler::Scheduler::new(&self.queues));
                 } else {
                     dialogs::raise(ctx, dialogs::dialog_viewport("scheduler"));
                 }
             }
             Cmd::EditQueue(_) | Cmd::ScheduleQueue(_) | Cmd::NewQueue => {
-                let s = self.scheduler.get_or_insert_with(|| {
-                    crate::scheduler::Scheduler::new(&self.queues, &self.settings)
-                });
+                let s = self
+                    .scheduler
+                    .get_or_insert_with(|| crate::scheduler::Scheduler::new(&self.queues));
                 match cmd {
                     // Edit queue: its files; Schedule: when it runs.
                     Cmd::EditQueue(q) => s.show_queue(q, true),
@@ -8238,7 +8196,7 @@ impl App {
         running: &std::collections::HashSet<u64>,
     ) -> crate::finish::Standing {
         use crate::finish::Standing;
-        if i.live.is_some() || i.status == Status::Downloading || self.quota.held.contains(&i.id) {
+        if i.live.is_some() || i.status == Status::Downloading {
             return Standing::Pending;
         }
         match i.status {
@@ -11459,11 +11417,6 @@ impl App {
                 }
             }
         }
-        if let Some(n) = &mut self.limit_notice
-            && !matches!(n.show(ctx), Outcome::Open)
-        {
-            self.limit_notice = None;
-        }
         if let Some(t) = &mut self.turn_off {
             match t.show(ctx) {
                 Outcome::Open => {}
@@ -11867,22 +11820,6 @@ impl App {
             }
             if open {
                 self.scheduler = Some(s);
-            }
-        }
-        if let Some(d) = &mut self.speed_settings {
-            match d.show(ctx) {
-                Outcome::Open => {}
-                Outcome::Closed => self.speed_settings = None,
-                Outcome::Done(c) => {
-                    self.settings.speed_limit_kb = c.kb;
-                    self.settings.limiter_on_startup = c.on_startup;
-                    self.settings.global_limit_on = c.global_on;
-                    self.settings.global_limit_kb = c.global_kb;
-                    self.settings.global_only_active = c.only_active;
-                    self.speed_settings = None;
-                    self.apply_speed_limit();
-                    self.dirty = true;
-                }
             }
         }
         if let Some(mut fi) = self.file_info.take() {
@@ -15029,10 +14966,8 @@ mod start_disk_tests {
         // Stopped while it waited: it doesn't start when the answer comes.
         app.stop(id);
         assert!(!app.video_places.waiting(id));
-        // Started again; the answer then starts it, even with a previously saved quota.
+        // Started again; the answer then starts it.
         app.start(id, false);
-        app.settings.limits_on = true;
-        app.quota.blocked = true;
         drop(held);
         until(&mut app, App::apply_video_places, |app| {
             !app.video_places.waiting(id)
@@ -15041,7 +14976,6 @@ mod start_disk_tests {
         assert_eq!(item.dest, dir.path().join("Talk (1).mp4"));
         assert_eq!(item.file_name, "Talk (1).mp4");
         assert!(!item.number_at_start);
-        assert!(!app.quota.held.contains(&id), "the old quota did not hold its start");
     }
 
     /// Two videos of one name added together are looked at together: both may find the stem
@@ -15262,9 +15196,7 @@ mod start_disk_tests {
             get(&app, 3).live.is_some(),
             "no other row of its name: started"
         );
-        // The answer starts it, even with a previously saved quota.
-        app.settings.limits_on = true;
-        app.quota.blocked = true;
+        // The answer starts it.
         drop(held);
         until(&mut app, App::apply_video_places, |app| {
             !app.video_places.waiting(2)

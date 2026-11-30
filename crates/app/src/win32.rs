@@ -4384,23 +4384,6 @@ pub fn wheel_lines() -> Option<f32> {
     }
 }
 
-/// Seconds since the last keyboard or mouse input anywhere ("limit while I'm using the
-/// computer").
-pub fn idle_seconds() -> u64 {
-    use windows_sys::Win32::System::SystemInformation::GetTickCount;
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
-    let mut info = LASTINPUTINFO {
-        cbSize: size_of::<LASTINPUTINFO>() as u32,
-        dwTime: 0,
-    };
-    // SAFETY: `info` is a LASTINPUTINFO with its size set, as the call requires.
-    let (ok, now) = unsafe { (GetLastInputInfo(&mut info), GetTickCount()) };
-    if ok == 0 {
-        return 0;
-    }
-    u64::from(now.wrapping_sub(info.dwTime) / 1000)
-}
-
 // ---- taskbar progress (ITaskbarList3) -----------------------------------------------------
 //
 // windows-sys has no COM interface tables, so the three calls used are declared here in

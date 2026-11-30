@@ -43,8 +43,6 @@ Double-click the torrent in the list to open its progress window. Besides the us
 
 The tabs stay once the torrent has finished, for as long as it is shared.
 
-The **Speed Limiter** tab of a torrent's window has, besides its download limit, **Limit uploading** to a speed of your choice. That limit is kept with the torrent: it applies again whenever the torrent runs or shares. A torrent can't be held under 16 KBytes/sec either way.
-
 ## Torrent commands
 
 Right-click a torrent in the list and open **Torrent**:

@@ -51,9 +51,8 @@ How BMD knows:
 
 **Properties** keeps what the last run saw, so a finished download still shows where it came from.
 
-Two more tabs:
+One more tab:
 
-- **Speed Limiter** — a limit for this download only. See below.
 - **Options on completion** — shows where the file will be saved. Untick **Show download complete dialog** to skip the **Download complete** box for this file only.
 
 **Hide tab** takes a tab off this download's window and goes back to **Download status**. To bring the tabs back, right-click the tab row and choose **Show hidden tabs**; closing the window and opening it again brings them back too.
@@ -68,11 +67,9 @@ Tick **Don't show this dialog again** to stop seeing it. It can be turned back o
 
 BMD splits a file into parts and downloads them over several connections at once:
 
-- It uses **8 connections** by default. You can set 1 to 32 in **Options → Connection → Default max. conn. number**, or up to 128 after ticking **Allow more than 32 connections** there. More connections help only when the server sends each one at a limited speed and allows that many from one address; most servers allow far fewer.
+- It has no connection count to set: BMD puts no limit of its own on connections. More connections help only when the server sends each one at a limited speed and allows that many from one address; most servers allow far fewer.
 - When a connection finishes its part, it takes over half of the largest part still left, so no connection sits idle while another one is still working.
 - A connection that is far slower than the others is dropped and opened again.
-- Some servers allow only a few connections. BMD notices this and stops asking that server for more. What it has learned shows in **Options → Connection** under **Exceptions**, marked **(auto)**.
-- You can set a number for a server yourself: **Options → Connection → New**, then type the server's name and the number of connections.
 
 Each connection writes straight into the file's place on disk, in a part file named `<name>.bmd.part` next to the final file. When every part is done, BMD checks the size and renames it. There is no temporary folder and no joining step at the end.
 
@@ -105,43 +102,11 @@ DNS (the default), or an encrypted one (DNS over HTTPS or TLS) such as Cloudflar
 AdGuard, NextDNS or your own. With a network adapter chosen, BMD asks it through the adapter, so
 the names stay inside your VPN too. See [Options → Connection](options.md#connection).
 
-## Speed Limiter
+## No speed limit
 
-The Speed Limiter keeps BMD from using all of your connection.
-
-### For every download
-
-1. Choose **Downloads → Speed Limiter → Settings...**.
-2. Set **Maximum download speed for one file** in KBytes/sec. It starts at 10, so set it before you turn the limiter on.
-3. Click **OK**.
-4. Choose **Downloads → Speed Limiter → Turn on**. **Turn off** gives full speed again.
-
-**Always turn on Speed Limiter on BMD startup** turns it on each time BMD starts.
-
-A torrent counts as one file here: each torrent gets the limit of its own. So do a video and an image gallery ([Videos](video.md#speed-limits)). A download with a limit of its own (see [For one download](#for-one-download)) keeps that one.
-
-### For all downloads together
-
-In the same window, tick **Limit all downloads together to** and set the speed. This caps BMD as a whole, however many files are downloading, torrents included. When torrents and other downloads run at the same time, each side gets at least half of the speed, and more when the other side needs less: a torrent going slowly leaves the rest to the other downloads, and the other way round. It applies whenever it is ticked, whether the per-file limiter is on or off.
-
-Tick **Only while I'm using the computer** to apply it only while you use the mouse or keyboard. After a minute without input, BMD goes back to full speed.
-
-![Speed Limiter settings](images/speed-limiter.webp)
-
-### For one download
-
-In the download's progress window, open the **Speed Limiter** tab:
-
-1. Tick **Use Speed Limiter**.
-2. Set **Maximum download speed** in KBytes/sec. The new limit applies at once.
-3. Tick **Remember Speed Limiter settings for this file on download stop/resume** to keep this limit for the file: it applies again when you resume it later, even after restarting BMD.
-
-A video or a gallery takes a limit of its own the same way. For a torrent, the limit is that torrent's alone; the others keep theirs. A torrent can't be held under 16 KBytes/sec: a lower limit gives it 16.
-
-> Some servers drop the connection when the speed is very low. Avoid a tight limit for servers that can't resume (**Resume capability: No**).
+BMD sets no limit of its own on download speed, connections or data. A server may still limit what it sends. To keep some speed for other things on your network, use your router's quality-of-service (QoS) settings, or pause a download from its progress window.
 
 ## Next steps
 
-- [Keep some speed for everything else →](guide-keep-speed-for-everything-else.md)
 - [Resume a broken download →](guide-resume-broken-download.md)
 - [Connection settings in Options →](options.md)

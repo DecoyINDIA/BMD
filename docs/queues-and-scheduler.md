@@ -27,16 +27,16 @@ The **Q** column shows which downloads are in a queue. Under **Queues** in the c
 - **Downloads → Start queue** and **Downloads → Stop queue** list them too.
 - Or right-click a queue under **Queues** and choose **Start now** or **Stop**.
 
-A running queue starts its downloads in list order, a few at a time (four by default). When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.
+A running queue starts its downloads in list order, all at once. When one fails, it moves to the end of the queue and is tried again 30 seconds later. The queue stops when nothing is left to download.
 
 ## The Scheduler window
 
 Open it with **Scheduler** on the toolbar or **Downloads → Scheduler**. Right-clicking a queue and choosing **Schedule** or **Edit queue** opens it on that queue.
 
-![The Scheduler: the queues on the left with Download limits, the selected queue's Schedule tab on the right](images/help/scheduler.webp)
-*1 the queues, 2 Download limits, 3 the queue's schedule, 4 its files.*
+![The Scheduler: the queues on the left, the selected queue's Schedule tab on the right](images/help/scheduler.webp)
+*1 the queues, 2 the queue's schedule, 3 its files.*
 
-The queues are on the left, with **Download limits** below them. The right side shows the selected queue on two tabs, **Schedule** and **Files in the queue**.
+The queues are on the left. The right side shows the selected queue on two tabs, **Schedule** and **Files in the queue**.
 
 - **New queue** asks for a name and adds a queue. **Delete** removes one of your own queues; the two built-in queues can't be deleted. A deleted queue's downloads stay in the list.
 - **Start now** and **Stop** run or halt the selected queue straight away.
@@ -105,23 +105,10 @@ sudo pmset repeat wakeorpoweron MTWRFSU 22:59:00
 
 ## Files in the queue
 
-- **Download [N] files at the same time** — how many of the queue's downloads run together. The rest wait their turn.
+- **All queued downloads can run at the same time** — the queue starts every download that is ready; there is no number to set.
 - The list shows the queue's downloads in the order they will run. The arrow buttons under it move the selected download down or up; the cross takes it out of the queue.
-
-## Download limits
-
-For an internet plan with a data cap, select **Download limits** on the left:
-
-1. Tick **Download limits**.
-2. Fill in **Download no more than [N] MBytes every [H] hours**. It starts at 200 MBytes every 5 hours.
-3. Click **Apply**.
-
-When the limit is reached, BMD stops downloading. New downloads show **Waiting: the download limit is reached (Scheduler)**. Everything resumes on its own when the period is over. **Show warning before stopping downloads** tells you when this happens and when downloads will go on.
-
-The same setting is in **Options → Connection**.
 
 ## Next steps
 
 - [Tutorial: download overnight →](guide-download-overnight.md)
-- [Keep some speed for everything else →](guide-keep-speed-for-everything-else.md)
 - [The download list →](download-list.md)

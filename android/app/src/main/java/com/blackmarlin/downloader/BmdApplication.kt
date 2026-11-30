@@ -33,6 +33,7 @@ class BmdApplication : Application(), BmdUiStoreOwner, Configuration.Provider {
         graph = BmdGraph(this)
         registerActivityLifecycleCallbacks(graph.visibility)
         graph.scope.launch { graph.repository.initialize() }
+        graph.scope.launch { ShareTarget.publish(this@BmdApplication) }
     }
 }
 

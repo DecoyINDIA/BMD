@@ -44,7 +44,7 @@ leaving them on the taskbar. Closing the main window does the same: BMD keeps ru
 choose **Tasks → Exit** or **Exit** in the tray menu.
 
 The tray menu also has **Add new download**, **Add batch download**, **Add batch download from
-clipboard**, the **Speed Limiter**, the
+clipboard**, the
 **Scheduler**, the main download queue and **Options**.
 
 ## Light while it waits

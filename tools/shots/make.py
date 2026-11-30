@@ -293,7 +293,7 @@ IMAGES = ROOT / "docs" / "images"
 # from a Docs screenshots run's docs/ folder; main-dark from its site-dark/ folder.
 DOCS_SHOTS = ["add-torrent", "add-url", "arabic-main", "crash-report", "grabber", "language-picker",
               "main-light", "options-connection", "options-remote", "progress", "progress-torrent",
-              "progress-torrent-pieces", "progress-video", "scheduler", "speed-limiter"]
+              "progress-torrent-pieces", "progress-video", "scheduler"]
 DOCS_DARK = ["main-dark"]
 
 

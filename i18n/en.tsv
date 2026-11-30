@@ -381,6 +381,8 @@
 	All Downloads	All Downloads
 #. message or event log entry in the main window; text in standard windows
 	All files	All files
+#. text in the Scheduler window
+	All queued downloads can run at the same time	All queued downloads can run at the same time
 #. text in helpers.rs
 	All set: on a page with a video, use Tasks → Download video from a page.	All set: on a page with a video, use Tasks → Download video from a page.
 #. text in the Download video window
@@ -389,10 +391,6 @@
 #. text in cnl.rs
 #. button in the Click'n'Load window: let this site send links (remembered)
 	Allow	Allow
-#. text in the Options window
-#. checkbox under the number of connections per download; {n} is 32
-#. {n} = a number (keep the braces as they are)
-	Allow more than {n} connections	Allow more than {n} connections
 #. text in cnl.rs
 #. Click'n'Load window, under the question: nothing happens to the links before the user adds them in Link grabber
 	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.	Allow only sites you use. Nothing is looked up or downloaded before you add it in Link grabber.
@@ -417,8 +415,6 @@
 #. text in the Options window
 #. Options → Archives: where extracted files go
 	Always into a folder named after it	Always into a folder named after it
-#. checkbox in a dialog box
-	Always turn on Speed Limiter on BMD startup	Always turn on Speed Limiter on BMD startup
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	AM	AM
@@ -938,8 +934,6 @@
 	Connection	Connection
 #. page title in the Options window
 	Connections and Limits	Connections and Limits
-#. text in the Options window
-	Connections:	Connections:
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Contributors	Contributors
 #. text in countries.rs
@@ -1033,11 +1027,8 @@
 	Default download directory for "{category}" category	Default download directory for "{category}" category
 #. page title in the Options window
 	Default download settings	Default download settings
-#. text in the Options window
-	Default max. conn. number	Default max. conn. number
-#. text in the main window's messages (deleting downloads' files); button in a dialog box; button in the Options window; button in rssdlg.rs
+#. text in the main window's messages (deleting downloads' files); button in a dialog box; button in rssdlg.rs
 #. button: deletes the category
-#. verb: delete the item
 	Delete	Delete
 #. checkbox in the Link grabber window
 #. Link grabber check box: after extracting, the archives go to the Recycle Bin
@@ -1155,13 +1146,6 @@
 	Download Later	Download Later
 #. window title in a dialog box
 	Download later	Download later
-#. window title in a dialog box; text in the Options window; checkbox in the Options window; text in the Scheduler window
-#. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
-	Download limits	Download limits
-#. text in the Scheduler's download limits
-#. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
-#. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
-	Download no more than {mb} MBytes\nevery {hours} hours	Download no more than {mb} MBytes\nevery {hours} hours
 #. button in gallerydlg.rs; button in the Add torrent window; button in the Download video window
 	Download Now	Download Now
 #. window title in the Options window
@@ -1189,9 +1173,6 @@
 #. text in helpers.rs
 #. the headline of the first start's helpers window
 	Download videos from YouTube and 1,000+ sites	Download videos from YouTube and 1,000+ sites
-#. text in the Scheduler window
-#. {files} is a number box (with up/down arrows), drawn where it stands in the translation
-	Download {files} files at the same time	Download {files} files at the same time
 #. button in rssdlg.rs
 #. RSS feeds window: add the selected article's torrent (opens Add torrent)
 #. the trailing ... means it opens a window: keep it
@@ -1239,12 +1220,11 @@
 #. text in win32.rs
 #. Windows' Settings → Default apps: what BMD is
 	Downloads files, videos and torrents	Downloads files, videos and torrents
+#. text in the Options window
+	Downloads have no app-imposed connection, speed, or data limits.	Downloads have no app-imposed connection, speed, or data limits.
 #. text in the tray icon's menu
 #. tray menu: a submenu of the downloads now running; choosing one shows its progress window
 	Downloads in progress	Downloads in progress
-#. text in a dialog box
-#. {time} = a time of day (keep the braces as they are)
-	Downloads stopped and will resume automatically at {time}.	Downloads stopped and will resume automatically at {time}.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	DR Congo	DR Congo
@@ -1283,8 +1263,6 @@
 #. button in the Options window
 #. verb: edit the item
 	Edit	Edit
-#. text in the Options window
-	Edit exception	Edit exception
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
 	Edit list ...	Edit list ...
@@ -1365,8 +1343,6 @@
 #. text in the Options window
 #. label before an example date and time written the chosen way
 	Example:	Example:
-#. text in the Options window
-	Exceptions:	Exceptions:
 #. text in the tray icon's menu
 #. verb: quit the app
 	Exit	Exit
@@ -1928,7 +1904,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kazakhstan	Kazakhstan
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a download's progress window
 	KBytes/sec	KBytes/sec
 #. text in the Options window
 #. checkbox: downloads started from a browser's private (incognito) window are saved in BMD's download list like any other, so they are still there after BMD restarts
@@ -2016,14 +1992,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Liechtenstein	Liechtenstein
-#. checkbox in a dialog box
-	Limit all downloads together to	Limit all downloads together to
 #. text in a download's progress window
 #. a torrent's progress window, Speed Limiter tab: a limit for what this torrent sends to others
 	Limit uploading	Limit uploading
-#. text in the Add torrent window
-#. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
-	Limit uploading for all torrents to	Limit uploading for all torrents to
 #. message or event log entry in the main window; window title in the Link grabber window; group box title in the Options window
 #. Options → Archives: group box title
 	Link grabber	Link grabber
@@ -2162,14 +2133,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mauritius	Mauritius
-#. group box title in the Options window
-	Max. connections number	Max. connections number
 #. text in standard windows
 #. a window's title-bar button: makes the window fill the screen
 	Maximize	Maximize
-#. text in a dialog box
-#. {kb} is an input box (kilobytes per second), drawn where it stands in the translation
-	Maximum download speed for one file {kb} KBytes/sec	Maximum download speed for one file {kb} KBytes/sec
 #. text in a download's progress window
 	Maximum download speed:	Maximum download speed:
 #. text in a download's progress window
@@ -2206,9 +2172,8 @@
 #. text in the Options window
 #. checkbox: the Minimize button hides BMD's windows to the notification area (system tray) instead of the taskbar
 	Minimize to the notification area	Minimize to the notification area
-#. text in rssdlg.rs; text in the Add torrent window
+#. text in rssdlg.rs
 #. RSS feeds window: the unit after the minutes box
-#. Torrent settings: the unit after the minutes box
 	minutes	minutes
 #. text in a download's progress window
 #. legend: pieces not downloaded yet
@@ -2347,8 +2312,6 @@
 #. button in the Options window
 #. Options → Remote → Pair a device: button: show a new code
 	New code	New code
-#. text in the Options window
-	New exception	New exception
 #. text in the Options window
 	New login	New login
 #. text in rssdlg.rs
@@ -2502,17 +2465,12 @@
 	not supported by this service	not supported by this service
 #. text in the Options window
 	Not used: file parts are written next to the file	Not used: file parts are written next to the file
-#. text in a dialog box
-#. \\n starts a new line: break lines where they fit the translation
-	Note: Internet servers may break connection when the speed is too limited! Thus it's not\nrecommended to use Speed Limiter to download from servers that do not support\n"resume" feature.	Note: Internet servers may break connection when the speed is too limited! Thus it's not\nrecommended to use Speed Limiter to download from servers that do not support\n"resume" feature.
 #. text in the Options window
 	Note: These settings don't relate to queue processing	Note: These settings don't relate to queue processing
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
 #. text in the Scheduler window
 	November	November
-#. text in the Options window
-	Number	Number
 #. checkbox in the Scheduler window
 	Number of retries for each file if downloading failed :	Number of retries for each file if downloading failed :
 #. option (radio button) in the Batch download window
@@ -2595,8 +2553,6 @@
 #. in Download video, a list longer than BMD lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 	Only the first {n} videos are listed.	Only the first {n} videos are listed.
-#. checkbox in a dialog box
-	Only while I'm using the computer	Only while I'm using the computer
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in torrentfiles.rs
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
@@ -2645,6 +2601,7 @@
 #. plural noun: opens the Options window (settings)
 	Options	Options
 #. text in a download's progress window
+#. tab title: the tool that limits the download speed
 #. tab title: what happens when the download finishes
 	Options on completion	Options on completion
 #. text in the Options window
@@ -3091,7 +3048,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Serbia	Serbia
-#. text in a dialog box; text in the Options window; text in a download's progress window
+#. text in a dialog box; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 	Server	Server
 #. text in the Options window; text in a download's Properties window
@@ -3185,8 +3142,6 @@
 	Show queue selection panel on pressing "Download Later" button	Show queue selection panel on pressing "Download Later" button
 #. checkbox in the Options window
 	Show start download dialog	Show start download dialog
-#. checkbox in the Options window; checkbox in the Scheduler window
-	Show warning before stopping downloads	Show warning before stopping downloads
 #. text in a download's progress window
 	Shown while the torrent is downloading.	Shown while the torrent is downloading.
 #. text in the queues
@@ -3322,11 +3277,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Spain	Spain
-#. text in a download's progress window; text in the tray icon's menu
-#. tab title: the tool that limits the download speed
+#. text in the tray icon's menu
 	Speed Limiter	Speed Limiter
-#. window title in a dialog box
-	Speed Limiter settings	Speed Limiter settings
 #. text in the download list (sizes, speeds, status)
 #. tip of a download's Transfer rate in the list: {limit} is the most this download may take ("512 KB/sec"), set with the Speed Limiter
 	Speed Limiter: at most {limit} for this download	Speed Limiter: at most {limit} for this download
@@ -3411,12 +3363,6 @@
 	Stop listing	Stop listing
 #. text in the tray icon's menu
 	Stop main download queue	Stop main download queue
-#. text in the Add torrent window
-#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
-	Stop sharing after sharing for	Stop sharing after sharing for
-#. text in the Add torrent window
-#. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
-	Stop sharing at a share ratio of	Stop sharing at a share ratio of
 #. checkbox in the Add torrent window
 #. Torrent settings: stop listening when nothing needs the torrent engine
 	Stop the torrent engine when no torrent is running	Stop the torrent engine when no torrent is running
@@ -3610,9 +3556,6 @@
 #. tooltip (why a control is greyed) in a download's Properties window
 #. tooltip of the greyed Open button in File Properties
 	The download isn't complete yet	The download isn't complete yet
-#. text in a dialog box
-#. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
-	The download limit ({mb} MBytes every {hours} hours) has been reached.	The download limit ({mb} MBytes every {hours} hours) has been reached.
 #. text in errors.rs
 	the download link has expired (refresh the download address)	the download link has expired (refresh the download address)
 #. message or event log entry in the main window
@@ -4299,8 +4242,6 @@
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
-#. message or event log entry in the main window
-	Waiting: the download limit is reached (Scheduler)	Waiting: the download limit is reached (Scheduler)
 #. text in the Scheduler window
 #. checkbox in the Scheduler, under the start time: wake the computer from sleep shortly before the queue starts, and keep it awake while the queue runs
 	Wake the computer to run this queue	Wake the computer to run this queue
@@ -4625,10 +4566,6 @@
 #. one failed download in the summary of a group of downloads: {name} its file name, {error} why it failed
 #. {name} = a file name; {error} = an error message (keep the braces as they are)
 	{name}: {error}	{name}: {error}
-#. text in the Options window
-#. a number of connections the app learned by itself for a server
-#. {n} = a number (keep the braces as they are)
-	{n} (auto)	{n} (auto)
 #. text in playlistdlg.rs
 #. in Download video for a playlist: how many videos are ticked, of how many
 #. {n} = a number (keep the braces as they are)
@@ -5545,10 +5482,6 @@ menu	Resume Download	Resume Download
 menu	S&cheduler	S&cheduler
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-#. the trailing ... means it opens a window: keep it
-menu	S&ettings...	S&ettings...
-#. menu command in the main window
-#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	S&top queue	S&top queue
 #. menu command in the main window
 #. command: opens this queue's schedule (when it starts and stops)
@@ -5561,9 +5494,6 @@ menu	Select &all	Select &all
 menu	Show &drop target	Show &drop target
 #. menu command in the main window
 menu	Show BMD	Show BMD
-#. menu command in the main window
-#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Speed &Limiter	Speed &Limiter
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Start &queue	Start &queue
@@ -5605,12 +5535,6 @@ menu	Torrent	Torrent
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
 menu	Torrent setti&ngs...	Torrent setti&ngs...
-#. menu command in the main window
-#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Turn o&n	Turn o&n
-#. menu command in the main window
-#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Turn of&f	Turn of&f
 #. menu command in the main window
 #. the trailing ... means it opens a window: keep it
 menu	Verify checksum...	Verify checksum...

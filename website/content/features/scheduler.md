@@ -57,10 +57,4 @@ the Scheduler says when it doesn't, and **Change** opens the setting. On Linux a
 allows it once. On macOS only an administrator can schedule a wake, so the option is greyed
 there. BMD never asks for an administrator's password.
 
-## Under a data cap
-
-**Download limits** keeps a capped internet plan in check: no more than a set number of
-megabytes every few hours. When the limit is reached, downloads wait, and they carry on by
-themselves when the period is over.
-
 [Download overnight](guide-download-overnight.md) walks through it step by step.

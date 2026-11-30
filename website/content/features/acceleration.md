@@ -2,22 +2,21 @@
 name: Acceleration and resume
 title: Download acceleration and crash-safe resume
 headline: Every connection at once. Picked up where it stopped.
-line: A file split over up to 32 connections, re-split until the last byte, and resumed after any crash.
+line: A file split over many connections, re-split until the last byte, and resumed after any crash.
 lede: BMD splits a file into parts and downloads them side by side, then keeps every connection busy until the last byte. If the line drops or the computer restarts, the download carries on from where it was.
-description: How BMD speeds up downloads: up to 32 connections per file, dynamic re-splitting, per-server limits it learns, and crash-safe resume.
+description: How BMD speeds up downloads: many connections per file with no limit of its own, dynamic re-splitting, and crash-safe resume.
 group: downloading
 order: 10
 since: 0.1.0
 shot: /assets/screens/progress-light.webp
 shot_alt: The progress window: one file over eight connections, each one's share of the file drawn as it fills
-where: Options → Connection
+where: The download's progress window
 help: connections-and-speed.md
 ---
 
 ## No connection sits idle
 
-BMD opens 8 connections by default, and you can set anything from 1 to 32 in **Options →
-Connection**. When a connection finishes its part, it takes over half of the largest part still
+BMD puts no limit of its own on how many connections a file uses. When a connection finishes its part, it takes over half of the largest part still
 left, so the work is shared out again and again until the file is done. A connection that falls
 far behind the others is dropped and opened again.
 
@@ -32,16 +31,8 @@ runs. It is a loopback test: it times the programs, not an internet connection. 
 [benchmark page](/benchmark.html) has every run, the method and the raw data.
 
 More connections help only where a server sends each one at a limited speed. Most servers allow
-a few connections per address, and BMD notices when one says no: it stops asking that server
-for more and lists what it learned under **Exceptions** in **Options → Connection**. You can set
-a number for a server yourself there too.
-
-## More than 32, if you want them
-
-<!--@coming 0.5-->
-
-**Allow more than 32 connections** in **Options → Connection** raises the limit to 128 per
-download, for server exceptions too. The command line's `-c` takes 1 to 128.
+a few connections per address, and BMD notices when one says no and stops asking that server
+for more.
 
 ## Resume that survives a crash
 

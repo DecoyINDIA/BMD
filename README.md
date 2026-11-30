@@ -45,7 +45,7 @@
 
 ## 02 · Meet Black Marlin
 
-Losing a connection at 90% of a multi-gigabyte archive shouldn't cost you the transfer—or force you onto adware, trial timers, or closed binaries. **Black Marlin Downloader (`BMD`)** keeps the desktop layout, category tree, queues, Scheduler, Speed Limiter, and segmented progress window download-manager users already know ([`PRODUCT.md`](PRODUCT.md) · [`DESIGN.md`](DESIGN.md)), powered by a clean-room engine written from scratch in **Rust** (edition `2024`, MSRV `1.98`, `stable` toolchain in [`rust-toolchain.toml`](rust-toolchain.toml)).
+Losing a connection at 90% of a multi-gigabyte archive shouldn't cost you the transfer—or force you onto adware, trial timers, or closed binaries. **Black Marlin Downloader (`BMD`)** keeps the desktop layout, category tree, queues, Scheduler, and segmented progress window download-manager users already know ([`PRODUCT.md`](PRODUCT.md) · [`DESIGN.md`](DESIGN.md)), powered by a clean-room engine written from scratch in **Rust** (edition `2024`, MSRV `1.98`, `stable` toolchain in [`rust-toolchain.toml`](rust-toolchain.toml)).
 
 | Design Pillar | Engineering Reality |
 | :--- | :--- |

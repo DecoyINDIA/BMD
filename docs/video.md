@@ -91,7 +91,6 @@ yt-dlp looks the page up and picks the quality's video and sound. BMD's own down
 
 - **Over several connections**: as many as **Options → Connection** gives a file. The progress window's connections table shows each one, and the segment map shows the video and then its sound.
 - **A stream sent in many small pieces** (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, BMD asks yt-dlp for the stream's new list and carries on with the pieces still missing.
-- **Under your speed limits**: the **Speed Limiter**'s, the video's own (its progress window's **Speed Limiter** tab), and the limit for all downloads together. A change applies at once.
 - **Paused and resumed** like a file, also after quitting BMD: it carries on from the bytes already saved.
 - **When an address stops working**: a video's addresses are signed and expire after a few hours (YouTube's after six). BMD asks yt-dlp for a fresh one for the same quality and carries on from where it stopped.
 
@@ -104,8 +103,6 @@ Some videos yt-dlp still downloads by itself, over its own connection, and the p
 - a live stream still being recorded;
 - a stream sent over RTMP, RTSP, MMS or FTP;
 - the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly.
-
-For those, a new speed limit starts the download again with it, from where it was ([Speed limits](#speed-limits)).
 
 ## Subtitles
 
@@ -144,17 +141,11 @@ Paste the address of a playlist (`youtube.com/playlist?list=…`) or a channel's
 - **Quality** applies to every video: **Best quality**, **Most compatible (H.264 + AAC)** (each video's best H.264 picture with AAC sound; a video that has none isn't downloaded), **Up to** a height (each video at that height, or the nearest below it), **Audio only, original**, **Audio only MP3**, **Audio only OPUS** or **Audio only FLAC**. Without ffmpeg, only the qualities that come with their sound are offered, and no MP3, Opus or FLAC.
 - The videos go into a folder named after the list, inside **Save to**, each under its own title.
 
-**Download Now** adds each video as its own download and starts the main queue, which runs as many at once as you set in the [Scheduler](queues-and-scheduler.md) (**Download N files at the same time**). **Later** adds them without starting. Adding more than 500 at once asks first.
+**Download Now** adds each video as its own download and starts the main queue, which starts every ready download at once ([Scheduler](queues-and-scheduler.md)). **Later** adds them without starting. Adding more than 500 at once asks first.
 
 BMD lists at most 20,000 videos of one list.
 
 A page address that points at one video inside a playlist or a mix (for example `watch?v=…&list=…`) downloads that one video, never the whole list.
-
-## Speed limits
-
-Videos keep to the [Speed Limiter](connections-and-speed.md#speed-limiter): the limit for one file, a video's own limit (the **Speed Limiter** tab of its progress window), and the limit for all downloads together, which they share with every other download. BMD's own downloader brings them in, so a change applies at once, as for a file.
-
-A video yt-dlp downloads by itself ([How a video comes down](#how-a-video-comes-down)) takes a limit only as it starts: when you turn the limiter on or off, change its settings or the video's own limit, BMD stops it and starts it again with the new limit, and it goes on from where it was (the log says "Stopped: the speed limit changed; starting again with it"). Under the limit for all downloads, such videos share it evenly: when another starts, the ones running with more than their share start again with it; when one ends, the others keep theirs. A gallery's pictures that BMD brings in follow a change at once; what gallery-dl still fetches itself starts again with the new limit, skipping the files already saved. Other changes (torrents taking more or less of the limit for all downloads, **Only while I'm using the computer**) apply to the next one that starts.
 
 ## Through a VPN's adapter
 

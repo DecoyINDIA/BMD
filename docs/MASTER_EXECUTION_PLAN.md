@@ -65,7 +65,7 @@ Ready for daily use. Next release blocked by SEC-01. Subsystems:
 | Resume and crash safety | ~95% | state round trips, e2e | DESK-02 |
 | Failures, retries, validators | ~95% | `fault.rs`, labserver faults | — |
 | FTP/FTPS | ~90% | integration | — |
-| Queues, scheduler, limiter | ~90% | unit | — |
+| Queues, scheduler | ~90% | unit | — |
 | Names and overwrite | ~95% | naming tests | DESK-03 |
 | List and settings persistence, migration | ~95% | corruption, generations, migration | DESK-04, DESK-05 |
 | Lifecycle (single instance, exit, session end) | ~90% | app integration | DESK-04 |
@@ -106,7 +106,6 @@ it was last checked: T (tests), CI, E (emulator), R (runtime by hand), — (not 
 | Safe file names | ✅ | ⚠️ different rules | One sanitizing rule set | REPO-08 → WP-05.1 | T / T |
 | Overwrite policy | ⚠️ | ✅ (app-owned publication) | Never replace unless asked | DESK-03 | T / E |
 | Queues, scheduler | ✅ | ➖ | — | — | T / — |
-| Speed limiter | ✅ | ➖ | — | — | T / — |
 | Network selection | ✅ (adapter choice) | ✅ (Android's network, metered rules) | Downloads leave from the chosen network only | — | T / T |
 | Proxy, PAC | ✅ | ➖ (one explicit proxy, no PAC) | — | — | T / — |
 | Source credentials | ✅ (OS keychain) | ✅ (Keystore, exact HTTPS origin) | Never sent to another origin, never logged | — | T / T |

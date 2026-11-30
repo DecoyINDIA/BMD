@@ -5,6 +5,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### Added
+
+- **Android:** Black Marlin appears in the top row of the system share sheet, so a link shared from another app reaches it in one tap.
+
+### Changed
+
+- Finished removing the limits taken out in 1.2.3: the leftover Speed Limiter, Download limits and connection settings, and their help pages, are gone.
+
 ## [1.2.3] - 2026-11-30
 
 ### Changed
