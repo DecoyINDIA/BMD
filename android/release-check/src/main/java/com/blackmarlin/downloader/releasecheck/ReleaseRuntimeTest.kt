@@ -69,14 +69,14 @@ class ReleaseRuntimeTest {
             assertEquals("The installed APK must be the CI-verified, ephemeral-signed release payload",
                 releaseApkSha, File(context.applicationInfo.sourceDir).inputStream().use { hash(it).first })
 
-            phase = "save-network-settings"
+            phase = "open-network-settings"
             val launch = requireNotNull(context.packageManager.getLaunchIntentForPackage(TARGET_PACKAGE))
             context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             await(By.pkg(TARGET_PACKAGE), 20_000)
             clickText("Settings")
             clickText("Network and performance", mergedRow = true)
-            clickText("Save defaults")
-            await(By.textContains("Settings saved"), 10_000)
+            // 1.2.3 removed the editable limits: the page only says there are none.
+            await(By.textContains("without app-imposed connection"), 10_000)
 
             phase = "pinned-https-transfer"
             share(PINNED_HTTPS)
