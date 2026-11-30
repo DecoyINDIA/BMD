@@ -8,6 +8,10 @@ issue, where the details and the discussion are. Released changes are in
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Android
+
+- ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 use the existing Android transfer and save flow.
+
 ## Version 0.5.0
 
 Everything below ships together, in version 0.5.0.

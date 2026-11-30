@@ -12,21 +12,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,10 +51,13 @@ import com.blackmarlin.downloader.R
 @Composable
 fun AddLinkScreen(session: BmdSession, model: BmdViewModel) {
     val draft = session.draft
+    var advanced by rememberSaveable { mutableStateOf(false) }
+    val needsFolder = !draft.destination.available ||
+        (Build.VERSION.SDK_INT < 29 && draft.destination.kind == DestinationKind.PUBLIC_DOWNLOADS)
     ScreenBody(Modifier.imePadding()) {
         PageIntro(if (draft.replacementTaskId != null) "Choose a new source" else "Enter the download URL",
             if (draft.replacementTaskId != null) "A replacement link starts this file again. Your existing partial stays safe until you confirm."
-            else "Paste a direct HTTP or HTTPS file link, or share one from your browser.")
+            else "Paste a direct file link or a public Instagram Reel link.")
         ContentCard {
             OutlinedTextField(draft.url, model::setDraftUrl, Modifier.fillMaxWidth().testTag("download-url"),
                 label = { Text(stringResource(R.string.label_direct_link)) },
@@ -75,88 +74,38 @@ fun AddLinkScreen(session: BmdSession, model: BmdViewModel) {
                 Text(stringResource(R.string.action_paste), Modifier.padding(start = 8.dp))
             }
             Text("The clipboard is read only when you tap Paste.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(model::reviewLink, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("download-review"),
-                enabled = draft.url.isNotBlank() && !session.busy, shape = MaterialTheme.shapes.small) {
-                if (session.busy) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Text("Checking source…", Modifier.padding(start = 8.dp))
-                } else Text(stringResource(R.string.action_review))
+        }
+        if (needsFolder) DestinationRow(draft.destination) { model.destination() }
+        if (draft.url.isNotBlank()) {
+            TextButton({ advanced = !advanced }) {
+                Text("Download options")
+                Icon(if (advanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
             }
-        }
-        InfoBanner("Direct files work best", "Links to archives, documents, audio, video and other downloadable files are supported. A webpage or streaming-service link may not point to a file.")
-        if (draft.url.isNotBlank()) TextButton(model::requestDiscardDraft, Modifier.align(Alignment.CenterHorizontally)) { Text("Discard draft") }
-        Text(stringResource(R.string.label_no_account), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))
-    }
-}
-
-@Composable
-fun ReviewDownloadScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
-    val draft = session.draft
-    val review = draft.review
-    var advanced by rememberSaveable { mutableStateOf(false) }
-    if (review == null) {
-        EmptyState(Icons.Outlined.Link, "Review the source again", "Source details are refreshed before a download is started.",
-            actionLabel = "Review link", onAction = model::reviewLink)
-        return
-    }
-    ScreenBody(Modifier.imePadding()) {
-        PageIntro("File and save options", "Check where the file will be saved before starting.")
-        ContentCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                FileTypeIcon(review.mimeType)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(formatBytes(review.totalBytes), style = MaterialTheme.typography.headlineMedium)
-                    Text(review.mimeType ?: "File type unknown", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            KeyValue(stringResource(R.string.label_source), review.origin)
-            OutlinedTextField(draft.fileName, model::setDraftName, Modifier.fillMaxWidth().testTag("download-filename"), label = { Text(stringResource(R.string.label_file_name)) },
-                singleLine = false, maxLines = 3, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
-            if (review.supportsResume != null) Text(if (review.supportsResume) "The source advertises byte-range support. Resume is validated when used." else "This source may require restarting after an interruption.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        review.warning?.let { InfoBanner("Check this source", it, warning = true) }
-        if (review.possibleHtmlPage) InfoBanner("This may be a webpage", "The server returned an HTML content type. Use a direct file link if you expected a document, archive or media file.", warning = true)
-        if (review.requiresCredentials) InfoBanner("Source authentication required", "Add a credential for this exact HTTPS origin before starting.", action = "Source credentials", onAction = { model.openCredentials(review.origin) })
-        val sameVolumeCopy = draft.destination.kind == DestinationKind.PUBLIC_DOWNLOADS && android.os.Environment.isExternalStorageEmulated()
-        val requiredSpace = com.blackmarlin.downloader.domain.StorageBudget.requiredFreeBytes(review.totalBytes, copyOnPrivateVolume = sameVolumeCopy)
-        if (review.totalBytes != null && state.storage.availableBytes != null && requiredSpace > state.storage.availableBytes) {
-            InfoBanner("Space is limited", "Keep about ${formatBytes(requiredSpace)} free while this file downloads and saves. This includes private staging, a final copy in Downloads when it shares device storage, and a 64 MiB safety margin. Other apps can change available space.", warning = true,
-                action = "Storage and cleanup", onAction = { model.navigate(BmdScreen.STORAGE) })
-        }
-        SectionTitle(stringResource(R.string.label_destination))
-        DestinationRow(draft.destination) { model.destination() }
-        val destinationNeedsPicker = Build.VERSION.SDK_INT < 29 && draft.destination.kind == DestinationKind.PUBLIC_DOWNLOADS
-        if (destinationNeedsPicker) InfoBanner("Choose a save folder", "On this Android version, choose a folder with Android's picker before starting.",
-            action = "Choose folder", onAction = { model.destination() })
-        ContentCard {
-            SectionTitle("Network for this download")
-            ChoiceRow("Unmetered only", "Wait for a network Android marks as unmetered.", draft.networkPolicy == NetworkPolicy.UNMETERED, { model.setDraftNetwork(NetworkPolicy.UNMETERED) })
-            ChoiceRow("Any network", "Allow metered data for this download.", draft.networkPolicy == NetworkPolicy.ANY, { model.setDraftNetwork(NetworkPolicy.ANY) })
-            if (draft.allowMeteredOnce) Text("Metered access allowed once for this task.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
-        }
-        ContentCard {
-            TextButton({ advanced = !advanced }, Modifier.fillMaxWidth()) {
-                Text("Advanced options", Modifier.weight(1f)); Icon(if (advanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
-            }
-            if (advanced) {
-                SettingsRow(Icons.Outlined.Key, "Source credentials", draft.credential?.let { "${it.kind.name.lowercase().replaceFirstChar(Char::uppercase)} for ${it.origin}" } ?: "None · separate from an app account",
-                    { model.openCredentials(review.origin) })
+            if (advanced) ContentCard {
+                OutlinedTextField(draft.fileName, model::setDraftName, Modifier.fillMaxWidth().testTag("download-filename"),
+                    label = { Text(stringResource(R.string.label_file_name)) },
+                    placeholder = { Text("Use source filename") }, singleLine = true, enabled = !session.busy)
+                if (!needsFolder) DestinationRow(draft.destination) { model.destination() }
+                ChoiceRow("Unmetered only", "Wait for an unmetered network.", draft.networkPolicy == NetworkPolicy.UNMETERED,
+                    { if (!session.busy) model.setDraftNetwork(NetworkPolicy.UNMETERED) })
+                ChoiceRow("Any network", "Allow metered data for this download.", draft.networkPolicy == NetworkPolicy.ANY,
+                    { if (!session.busy) model.setDraftNetwork(NetworkPolicy.ANY) })
                 OutlinedTextField(draft.expectedSha256, model::setExpectedSha, Modifier.fillMaxWidth().testTag("download-sha256"),
-                    label = { Text("Expected SHA-256 (optional)") }, minLines = 2, maxLines = 3,
-                    supportingText = { Text("Use 64 hexadecimal characters from a trusted source. A server-provided checksum does not prove who created the file.") },
+                    label = { Text("Expected SHA-256 (optional)") }, minLines = 2, maxLines = 3, enabled = !session.busy,
                     isError = !isValidExpectedSha256(draft.expectedSha256),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false))
             }
         }
-        InlineError(draft.error)
-        Button({ model.startDownload() }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("download-start"),
-            enabled = !session.busy && !destinationNeedsPicker && isValidExpectedSha256(draft.expectedSha256),
+        Button(model::reviewLink, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("download-start"),
+                enabled = draft.url.isNotBlank() && !session.busy && !needsFolder && isValidExpectedSha256(draft.expectedSha256),
             shape = MaterialTheme.shapes.small) {
-            if (session.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(if (draft.replacementTaskId != null) "Review restart" else stringResource(R.string.action_start))
+                if (session.busy) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text("Checking source…", Modifier.padding(start = 8.dp))
+                } else Text(if (draft.replacementTaskId != null) "Use replacement link" else stringResource(R.string.action_start))
         }
-        Text("Your file appears in Files after saving is complete.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (draft.url.isNotBlank()) TextButton(model::requestDiscardDraft, Modifier.align(Alignment.CenterHorizontally)) { Text("Discard draft") }
+        Text(stringResource(R.string.label_no_account), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
 

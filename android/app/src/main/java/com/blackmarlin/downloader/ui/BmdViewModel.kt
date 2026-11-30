@@ -276,14 +276,26 @@ class BmdViewModel(
             showDialog(BmdDialog.PlainHttp(origin))
             return
         }
-        mutableSession.update { it.copy(busy = true, draft = it.draft.copy(error = null)) }
+        mutableSession.update { it.copy(busy = true, draft = it.draft.copy(error = null, review = null)) }
         probeJob = viewModelScope.launch {
+            var submitted = false
             try {
                 val review = store.inspectLink(InspectLinkRequest(draft.url.trim(), draft.networkPolicy,
                     draft.allowMeteredOnce, draft.allowPlainHttp, draft.credential))
                 if (!isCurrentRequest()) return@launch
-                updateDraft { copy(review = review, fileName = fileName.ifBlank { review.suggestedName }) }
-                navigate(BmdScreen.REVIEW)
+                when {
+                    review.possibleHtmlPage -> draftError("This link returned a webpage. Use a direct file link or a public Instagram Reel.")
+                    review.requiresCredentials -> {
+                        draftError("The source requires HTTPS credentials.")
+                        openCredentials(origin)
+                    }
+                    else -> {
+                        updateDraft { copy(review = review, fileName = fileName.ifBlank { review.suggestedName }) }
+                        submitted = true
+                        mutableSession.update { it.copy(busy = false) }
+                        startDownload()
+                    }
+                }
             } catch (error: CancellationException) { throw error
             } catch (error: BmdUiException) {
                 if (!isCurrentRequest()) return@launch
@@ -295,7 +307,10 @@ class BmdViewModel(
                     if (error.recovery == BmdUiException.Recovery.SOURCE_CREDENTIALS) openCredentials(origin)
                 }
             } catch (_: Exception) { if (isCurrentRequest()) draftError("The source could not be checked. Check the connection and try again.")
-            } finally { mutableSession.update { it.copy(busy = false) }; probeJob = null }
+            } finally {
+                if (!submitted) mutableSession.update { it.copy(busy = false) }
+                probeJob = null
+            }
         }
     }
 
@@ -308,7 +323,7 @@ class BmdViewModel(
     fun waitForUnmetered() {
         updateDraft { copy(networkPolicy = NetworkPolicy.UNMETERED, networkExplicit = true, allowMeteredOnce = false) }
         dismissDialog()
-        message("Waiting for an unmetered connection. Review this link when it is available.")
+        message("Waiting for an unmetered connection. Try the download again when it is available.")
     }
     private fun completeConsent() {
         val pending = pendingConsent
@@ -325,9 +340,15 @@ class BmdViewModel(
             draftError("Use a file name without slashes."); return
         }
         if (!isValidExpectedSha256(draft.expectedSha256)) { draftError("A SHA-256 checksum must contain exactly 64 hexadecimal characters."); return }
-        if (!draft.destination.available) { draftError("Choose an available save location."); return }
+        if (!draft.destination.available || (android.os.Build.VERSION.SDK_INT in 1..28 &&
+                draft.destination.kind == DestinationKind.PUBLIC_DOWNLOADS)) {
+            draftError("Choose an available save folder.")
+            destination()
+            return
+        }
         val request = StartDownloadRequest(draft.submissionId, review, draft.fileName.trim(), draft.destination,
-            draft.networkPolicy, draft.expectedSha256.trim().lowercase().ifEmpty { null }, draft.credential,
+            draft.networkPolicy, draft.expectedSha256.trim().lowercase().ifEmpty { null },
+            draft.credential?.takeIf { it.origin == review.origin },
             draft.allowMeteredOnce, draft.allowPlainHttp, saveAnother, draft.destinationGrantFlags)
         if (draft.replacementTaskId != null) {
             val task = appState.value.tasks.find { it.id == draft.replacementTaskId } ?: return

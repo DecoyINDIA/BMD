@@ -34,6 +34,25 @@ class BmdViewModelTest {
     }
     @After fun teardown() { models.clear(); Dispatchers.resetMain() }
 
+    @Test fun directFilesStartWithoutNavigatingToReview() = runTest {
+        model.setDraftUrl("https://example.test/file.zip")
+        model.reviewLink()
+        runCurrent()
+        val start = backend.commands.filterIsInstance<BmdCommand.StartDownload>().single()
+        assertEquals("file.zip", start.request.fileName)
+        assertNotEquals(BmdScreen.REVIEW, model.session.value.route.screen)
+    }
+
+    @Test fun webpagesStayInLinkEditorAndDoNotCreateATransfer() = runTest {
+        backend.probeOverride = { LinkReview("https://example.test/page", "https://example.test", "download", possibleHtmlPage = true) }
+        model.setDraftUrl("https://example.test/page")
+        model.reviewLink()
+        runCurrent()
+        assertTrue(backend.commands.filterIsInstance<BmdCommand.StartDownload>().isEmpty())
+        assertEquals(BmdScreen.ADD_LINK, model.session.value.route.screen)
+        assertTrue(model.session.value.draft.error.orEmpty().contains("webpage"))
+    }
+
     @Test fun noHttpProbeOccursBeforeExplicitTaskConsent() = runTest {
         model.setDraftUrl("http://192.168.1.3/archive.zip")
         model.reviewLink()
@@ -127,7 +146,6 @@ class BmdViewModelTest {
         model.taskAction("existing", TaskOperation.REPLACE_LINK)
         model.setDraftUrl("https://new.example.test/new.zip")
         assertEquals("a".repeat(64), model.session.value.draft.expectedSha256)
-        model.reviewLink(); runCurrent()
         model.setDraftName("renamed.zip")
         model.setExpectedSha("b".repeat(64))
         model.setDraftNetwork(NetworkPolicy.ANY)
@@ -137,7 +155,7 @@ class BmdViewModelTest {
         val credential = UiCredentialInput("https://new.example.test", CredentialKind.BEARER, secret = "NEW-TASK-TOKEN")
         model.openCredentials(credential.origin)
         model.saveCredential(credential); runCurrent()
-        model.startDownload()
+        model.reviewLink(); runCurrent()
         val confirmation = model.session.value.dialog as BmdDialog.RestartTask
         model.confirmRestart(confirmation); runCurrent()
         val command = backend.commands.filterIsInstance<BmdCommand.TaskAction>().last()

@@ -70,23 +70,30 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
 
     override suspend fun inspectLink(request: InspectLinkRequest): LinkReview = withContext(Dispatchers.IO) {
         graph.ensureReady()
-        val source = DownloadPolicy.parse(request.url, request.allowPlainHttp)
-        val credential = request.credential ?: if (source.secure) graph.credentials.remembered(source.origin) else null
-        credential?.let { DownloadPolicy.validateCredential(source, it) }
-        val name = DownloadPolicy.filename(runCatching { URI(source.url).path.substringAfterLast('/').ifBlank { "download" } }.getOrDefault("download"))
-        val duplicate = dao.duplicate(source.url)?.id
+        val input = DownloadPolicy.parse(request.url, request.allowPlainHttp)
+        val reel = InstagramReel.shortcode(input)
+        val name = if (reel != null) "instagram-$reel.mp4" else DownloadPolicy.filename(
+            runCatching { URI(input.url).path.substringAfterLast('/').ifBlank { "download" } }.getOrDefault("download")
+        )
         val network = graph.networks.select(request.networkPolicy, request.allowMeteredOnce)
         if (network == null) {
             if (request.networkPolicy == NetworkPolicy.UNMETERED && !request.allowMeteredOnce && graph.networks.anyNetwork()) {
                 throw BmdUiException("Only a metered network is available. Allow it for this download or wait for an unmetered connection.", BmdUiException.Recovery.METERED_CONSENT)
             }
-            return@withContext LinkReview(source.url, source.origin, name, warning = "Offline. The file will be checked when an allowed network is available.", existingTaskId = duplicate)
+            if (reel != null) throw BmdUiException("Connect to an allowed network to download this Reel.")
+            return@withContext LinkReview(input.url, input.origin, name, existingTaskId = dao.duplicate(input.url)?.id)
         }
         val lease = graph.networks.admit(network, request.networkPolicy, request.allowMeteredOnce)
             ?: throw BmdUiException("The allowed network changed. Check the link again.")
         var handle = 0L
         var joined = false
         try {
+            val source = if (reel == null) input else DownloadPolicy.parse(InstagramReel.resolve(reel, lease), false)
+            val duplicate = dao.duplicate(source.url)?.id
+            if (reel != null) return@withContext LinkReview(source.url, source.origin, name,
+                mimeType = "video/mp4", existingTaskId = duplicate)
+            val credential = request.credential ?: if (source.secure) graph.credentials.remembered(source.origin) else null
+            credential?.let { DownloadPolicy.validateCredential(source, it) }
             val command = JSONObject().put("command", "probe").put("taskId", "probe-${UUID.randomUUID()}").put("generation", 1)
                 .put("url", source.url).put("expectedOrigin", source.origin).put("credentialOrigin", credential?.origin)
                 .put("httpConsent", request.allowPlainHttp).put("authorization", graph.credentials.authorization(credential))
@@ -102,7 +109,8 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
                 val snapshot = graph.engine.snapshot(handle)
                 if (snapshot.terminal && snapshot.writerReleased) {
                     if (snapshot.phase == "probed") return@withContext LinkReview(source.url, source.origin,
-                        DownloadPolicy.filename(snapshot.fileName ?: name), totalBytes = snapshot.totalBytes, supportsResume = snapshot.resumable,
+                        DownloadPolicy.filename(snapshot.fileName ?: name),
+                        totalBytes = snapshot.totalBytes, supportsResume = snapshot.resumable,
                         possibleHtmlPage = snapshot.webPage, existingTaskId = duplicate,
                         warning = if (snapshot.webPage) "This link appears to return a web page. Use a direct file link for the intended file." else null)
                     if (snapshot.errorCode == "SOURCE_AUTH_REQUIRED") return@withContext LinkReview(source.url, source.origin, name,
@@ -154,12 +162,14 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
     private fun requireVisible() { DownloadPolicy.requireSafe(graph.visibility.visible, "Open Black Marlin to start or resume this transfer.") }
     private suspend fun start(request: StartDownloadRequest): BmdResult {
         requireVisible()
+        DownloadPolicy.requireSafe(!request.review.possibleHtmlPage, TransferCoordinator.safeError("SOURCE_PAGE_OR_EXPIRED"))
         DownloadPolicy.requireSafe(request.submissionId.matches(Regex("[A-Za-z0-9_-]{1,100}")), "This download request expired. Check the link again.")
         val source = DownloadPolicy.parse(request.review.url, request.allowPlainHttp)
         val name = DownloadPolicy.filename(request.fileName)
         val hash = DownloadPolicy.expectedHash(request.expectedSha256)
         val destination = persistDestination(request.destination, request.destinationGrantFlags)
-        val credential = request.credential ?: if (source.secure) graph.credentials.remembered(source.origin) else null
+        val credential = if (request.review.mimeType == "video/mp4") null else request.credential
+            ?: if (source.secure) graph.credentials.remembered(source.origin) else null
         credential?.let { DownloadPolicy.validateCredential(source, it) }
         var created = false
         val task = graph.gate.withLock {
@@ -170,7 +180,7 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
                 ?: throw BmdUiException("There are too many stored transfers. Clear completed history first.")
             val id = UUID.randomUUID().toString()
             credential?.let { graph.credentials.saveTask(id, it); if (it.rememberForOrigin) graph.credentials.remember(it) }
-            val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+            val mime = request.review.mimeType ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
             val task = TaskEntity(id = id, submissionId = request.submissionId, name = name, sourceUrl = source.url, origin = source.origin,
                 jobId = jobId, mimeType = mime, totalBytes = request.review.totalBytes?.takeIf { it >= 0 }, networkPolicy = request.networkPolicy.name,
                 allowMeteredOnce = request.allowMeteredOnce, httpConsent = request.allowPlainHttp, expectedSha256 = hash,
@@ -194,11 +204,13 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
         }
         val replacement = command.replacementRequest
         DownloadPolicy.requireSafe(replacement == null || command.operation == TaskOperation.REPLACE_LINK, "Replacement settings require an explicit Replace link confirmation.")
+        DownloadPolicy.requireSafe(replacement?.review?.possibleHtmlPage != true, TransferCoordinator.safeError("SOURCE_PAGE_OR_EXPIRED"))
         val replacementSource = replacement?.let { DownloadPolicy.parse(it.review.url, it.allowPlainHttp) }
         val replacementName = replacement?.let { DownloadPolicy.filename(it.fileName) }
         val replacementHash = replacement?.let { DownloadPolicy.expectedHash(it.expectedSha256) }
         val replacementDestination = replacement?.let { persistDestination(it.destination, it.destinationGrantFlags) }
-        val replacementCredential = replacement?.credential ?: replacementSource?.takeIf { it.secure }?.let { graph.credentials.remembered(it.origin) }
+        val replacementCredential = if (replacement?.review?.mimeType == "video/mp4") null else replacement?.credential
+            ?: replacementSource?.takeIf { it.secure }?.let { graph.credentials.remembered(it.origin) }
         if (replacementSource != null && replacementCredential != null) DownloadPolicy.validateCredential(replacementSource, replacementCredential)
         var old: TaskEntity? = null
         val changed = graph.gate.withLock {
@@ -239,7 +251,7 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
                     task.copy(sourceUrl = source.url, origin = source.origin,
                         httpConsent = replacement?.allowPlainHttp ?: if (command.replacementUrl != null) command.allowPlainHttp else task.httpConsent,
                         name = replacementName ?: task.name,
-                        mimeType = replacementName?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream" } ?: task.mimeType,
+                        mimeType = replacement?.review?.mimeType ?: replacementName?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream" } ?: task.mimeType,
                         expectedSha256 = if (replacement != null) replacementHash else task.expectedSha256,
                         destinationKind = replacementDestination?.kind?.name ?: task.destinationKind,
                         destinationUri = if (replacementDestination != null) replacementDestination.treeUri else task.destinationUri,

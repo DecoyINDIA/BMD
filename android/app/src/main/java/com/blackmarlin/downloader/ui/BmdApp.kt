@@ -187,7 +187,7 @@ private fun BmdScreenContent(state: BmdAppState, session: BmdSession, model: Bmd
     when (session.route.screen) {
         BmdScreen.TRANSFERS -> TransfersScreen(state, session, model)
         BmdScreen.ADD_LINK -> AddLinkScreen(session, model)
-        BmdScreen.REVIEW -> ReviewDownloadScreen(state, session, model)
+        BmdScreen.REVIEW -> AddLinkScreen(session, model)
         BmdScreen.DESTINATION -> DestinationScreen(state, session, model)
         BmdScreen.TRANSFER_DETAIL -> TransferDetailScreen(state, session, model)
         BmdScreen.FILES -> FilesScreen(state, session, model)
@@ -209,7 +209,7 @@ private fun BmdScreen.titleResource(): Int = when (this) {
     BmdScreen.FILES -> R.string.nav_files
     BmdScreen.SETTINGS -> R.string.nav_settings
     BmdScreen.ADD_LINK -> R.string.title_add_link
-    BmdScreen.REVIEW -> R.string.title_review
+    BmdScreen.REVIEW -> R.string.title_add_link
     BmdScreen.DESTINATION -> R.string.title_destination
     BmdScreen.TRANSFER_DETAIL -> R.string.title_transfer
     BmdScreen.FILE_DETAIL -> R.string.title_file

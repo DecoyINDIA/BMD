@@ -79,26 +79,22 @@ class ReleaseRuntimeTest {
             clickText("Save defaults")
             await(By.textContains("Settings saved"), 10_000)
 
-            phase = "pinned-https-review"
+            phase = "pinned-https-transfer"
             share(PINNED_HTTPS)
-            reviewSharedLink(plainHttp = false)
-            // The pinned source is 35,149 bytes. This checks its real, rounded Review metadata;
-            // it is deliberately separate from the full-body fixture proof below.
-            await(By.text("34.3 KiB"), 10_000)
-            await(By.text("https://raw.githubusercontent.com"), 10_000)
-            assertFalse("Offline fallback must not satisfy the HTTPS gate", device.hasObject(By.textContains("Offline.")))
-            assertFalse("An HTML response must not satisfy the pinned-source gate", device.hasObject(By.text("This may be a webpage")))
-            assertFalse("The public pinned source must not require authentication", device.hasObject(By.text("Source authentication required")))
+            startSharedLink(plainHttp = false)
+            dismissNotificationEducation()
+            scrollTo(By.text("Complete"), 50_000)
+            scrollTo(By.textContains("34.3 KiB"), 10_000)
+            scrollTo(By.text("https://raw.githubusercontent.com"), 10_000)
             captureCheckpoint("https-review")
 
-            phase = "http-fixture-review"
+            phase = "http-fixture-options"
             share(fixtureUrl)
-            reviewSharedLink(plainHttp = true)
             fixtureName = "bmd-release-test-${UUID.randomUUID()}.bin"
-            editField("File name", fixtureName)
             openAdvancedOptions()
+            editField("File name", fixtureName)
             editField("Expected SHA-256 (optional)", fixtureSha)
-            clickText("Start download")
+            startSharedLink(plainHttp = true)
 
             phase = "native-transfer-and-publication"
             // First-run notification education is optional, but it must not cover the task UI.
@@ -171,8 +167,8 @@ class ReleaseRuntimeTest {
         await(By.text("Enter the download URL"), 15_000)
     }
 
-    private fun reviewSharedLink(plainHttp: Boolean) {
-        clickText("Review download")
+    private fun startSharedLink(plainHttp: Boolean) {
+        clickText("Start download")
         if (plainHttp) {
             await(By.text("Allow an unencrypted connection?"), 10_000)
             clickText("Allow HTTP for this task")
@@ -180,10 +176,10 @@ class ReleaseRuntimeTest {
         val end = SystemClock.elapsedRealtime() + remaining(50_000)
         while (SystemClock.elapsedRealtime() < end) {
             if (device.hasObject(By.text("Use this network once"))) clickText("Use this network once")
-            if (device.hasObject(By.text("File and save options"))) return
+            if (device.hasObject(By.text("Transfer details"))) return
             SystemClock.sleep(150)
         }
-        throw AssertionError("The actual source probe did not reach Review during $phase")
+        throw AssertionError("The download did not reach Transfer details during $phase")
     }
 
     private fun editField(label: String, value: String) {
@@ -237,7 +233,7 @@ class ReleaseRuntimeTest {
     }
 
     private fun openAdvancedOptions() {
-        clickText("Advanced options")
+        clickText("Download options")
         // Require actual expansion before sending checksum input, including a bounded scroll
         // to the enabled editor when the newly revealed section exceeds the viewport.
         scrollTo(By.clazz("android.widget.EditText").enabled(true)

@@ -168,7 +168,7 @@ class NativeAppSmokeTest {
         assertEquals(before, graph.repository.state.value.tasks.map { it.id }.toSet())
 
         // Explicit Review remains a separate validation path with its own user-facing copy.
-        compose.onNodeWithTag("download-review").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("download-start").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithText("Enter a complete HTTP or HTTPS link", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -194,20 +194,10 @@ class NativeAppSmokeTest {
         val before = graph.repository.state.value.tasks.map { it.id }.toSet()
         share(url)
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Enter the download URL").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("download-review").performScrollTo().performClick()
-        if (Uri.parse(url).scheme.equals("http", ignoreCase = true)) {
-            compose.onNodeWithText("Allow HTTP for this task").performClick()
-        }
-        compose.waitUntil(30_000) {
-            compose.onAllNodesWithText("File and save options").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("Use this network once").fetchSemanticsNodes().isNotEmpty()
-        }
-        if (compose.onAllNodesWithText("Use this network once").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Use this network once").performClick()
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("File and save options").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("download-filename").performTextReplacement("bmd-device-test-${UUID.randomUUID()}.bin")
-        compose.onNodeWithText("Advanced options").performScrollTo().performClick()
+        compose.onNodeWithText("Download options").performScrollTo().performClick()
+        compose.onNodeWithTag("download-filename").performScrollTo().performTextReplacement("bmd-device-test-${UUID.randomUUID()}.bin")
         compose.onNodeWithTag("download-sha256").performScrollTo().performTextReplacement(expectedHash)
-        compose.onNodeWithTag("download-start").performScrollTo().performClick()
+        submitFixture(url, before)
         compose.waitUntil(15_000) {
             graph.repository.state.value.tasks.any { it.id !in before } ||
                 compose.onAllNodesWithText("Save another copy").fetchSemanticsNodes().isNotEmpty()
@@ -238,6 +228,55 @@ class NativeAppSmokeTest {
         removeSavedFixture(saved.id, id)
     }
 
+    @Test @SdkSuppress(minSdkVersion = 29) fun suppliedPublicReelPublishesPlayableVideoWithoutReview() {
+        val url = InstrumentationRegistry.getArguments().getString("reelUrl").orEmpty()
+        assumeTrue("A public Instagram Reel URL is required", url.isNotBlank())
+        compose.waitUntil(15_000) { !graph.repository.state.value.loading }
+        val before = graph.repository.state.value.tasks.map { it.id }.toSet()
+        share(url)
+        compose.waitUntil(10_000) { hasText("Enter the download URL") }
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        compose.onNodeWithTag("download-start").performScrollTo().performClick()
+        val deadline = SystemClock.elapsedRealtime() + 120_000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            device.findObject(By.text("Use this network once"))?.click()
+            device.findObject(By.text("Save another copy"))?.click()
+            device.findObject(By.text("Later"))?.click()
+            val newTask = graph.repository.state.value.tasks.firstOrNull { it.id !in before }
+            if (newTask?.stage in setOf(TransferStage.COMPLETE, TransferStage.FAILED,
+                    TransferStage.NEEDS_LINK, TransferStage.NEEDS_CREDENTIALS)) break
+            SystemClock.sleep(250)
+        }
+        val task = graph.repository.state.value.tasks.first { it.id !in before }
+        val id = task.id
+        assertEquals(task.detail, TransferStage.COMPLETE, task.stage)
+        val saved = runBlocking { requireNotNull(graph.db.tasks().fileForTask(id)) }
+        assertTrue(task.name.endsWith(".mp4"))
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(compose.activity, Uri.parse(saved.uri))
+            assertEquals("yes", retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO))
+            assertTrue("The saved file must decode a video frame", retriever.getFrameAtTime(0) != null)
+        } finally {
+            retriever.release()
+            if (hasText("Later")) compose.onNodeWithText("Later", substring = false).performClick()
+            removeSavedFixture(saved.id, id)
+        }
+    }
+
+    private fun submitFixture(url: String, before: Set<String>) {
+        compose.onNodeWithTag("download-start").performScrollTo().performClick()
+        if (Uri.parse(url).scheme.equals("http", ignoreCase = true)) {
+            compose.waitUntil(10_000) { hasText("Allow HTTP for this task") }
+            compose.onNodeWithText("Allow HTTP for this task").performClick()
+        }
+        compose.waitUntil(45_000) {
+            hasText("Use this network once") || hasText("Save another copy") ||
+                graph.repository.state.value.tasks.any { it.id !in before }
+        }
+        if (hasText("Use this network once")) compose.onNodeWithText("Use this network once").performClick()
+    }
+
     /**
      * Required device gate on API 26 and 36. Uses DocumentsUI and its real persistable grant;
      * no test provider, fabricated permission, replacement engine or prewritten result is used.
@@ -261,24 +300,19 @@ class NativeAppSmokeTest {
             val initialDestination = graph.repository.state.value.settings.defaultDestination.displayName
             share(url)
             compose.waitUntil(10_000) { hasText("Enter the download URL") }
-            compose.onNodeWithTag("download-review").performScrollTo().performClick()
-            if (Uri.parse(url).scheme.equals("http", ignoreCase = true)) {
-                compose.onNodeWithText("Allow HTTP for this task").performClick()
-            }
-            compose.waitUntil(30_000) { hasText("File and save options") || hasText("Use this network once") }
-            if (hasText("Use this network once")) compose.onNodeWithText("Use this network once").performClick()
-            compose.waitUntil(30_000) { hasText("File and save options") }
-
+            if (android.os.Build.VERSION.SDK_INT >= 29)
+                compose.onNodeWithText("Download options").performScrollTo().performClick()
             compose.onNodeWithText(initialDestination, substring = false).performScrollTo().performClick()
             compose.onNodeWithText("Choose a folder", substring = false).performScrollTo().performClick()
             chooseRealSafTestFolder(device)
-            compose.waitUntil(20_000) { hasText("File and save options") }
+            compose.waitUntil(20_000) { hasText("Download options") }
+            if (compose.onAllNodesWithTag("download-filename").fetchSemanticsNodes().isEmpty())
+                compose.onNodeWithText("Download options").performScrollTo().performClick()
             compose.onNodeWithText("Download/BmdDeviceTest", substring = false).assertExists()
-            compose.onNodeWithTag("download-filename").performTextReplacement("bmd-saf-test-${UUID.randomUUID()}.bin")
+            compose.onNodeWithTag("download-filename").performScrollTo().performTextReplacement("bmd-saf-test-${UUID.randomUUID()}.bin")
             compose.onNodeWithText("Any network", substring = false).performScrollTo().performClick()
-            compose.onNodeWithText("Advanced options").performScrollTo().performClick()
             compose.onNodeWithTag("download-sha256").performScrollTo().performTextReplacement(expectedHash)
-            compose.onNodeWithTag("download-start").performScrollTo().performClick()
+            submitFixture(url, before)
             compose.waitUntil(15_000) { graph.repository.state.value.tasks.any { it.id !in before } || hasText("Save another copy") }
             if (hasText("Save another copy")) compose.onNodeWithText("Save another copy").performClick()
             compose.waitUntil(15_000) { graph.repository.state.value.tasks.any { it.id !in before } }

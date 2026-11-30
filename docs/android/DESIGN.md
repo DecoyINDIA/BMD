@@ -1,6 +1,6 @@
 # Native Android design
 
-Black Marlin's Android application uses Kotlin, Jetpack Compose and Material 3 for its interface, with the Rust `bmd-engine` behind a JNI boundary. It accepts direct HTTP and HTTPS file links, keeps transfer state on the device, and publishes completed files through Android storage APIs. It opens at Transfers without an account or sign-in screen.
+Black Marlin's Android application uses Kotlin, Jetpack Compose and Material 3 for its interface, with the Rust `bmd-engine` behind a JNI boundary. It accepts direct HTTP and HTTPS file links and public Instagram Reels that expose a downloadable MP4, keeps transfer state on the device, and publishes completed files through Android storage APIs. It opens at Transfers without an account or sign-in screen.
 
 This document describes the implemented Android surfaces and the references that informed them. It does not establish that a build has passed device acceptance, performance testing or store review. See [Build and release](BUILD_AND_RELEASE.md) for the reproducible build, execution gates and release requirements, [Native contract](NATIVE_CONTRACT.md) for the engine boundary, and [Privacy](PRIVACY.md) for data handling.
 
@@ -16,8 +16,8 @@ The original route IDs remain useful for reviews and acceptance scenarios. R01 i
 | --- | --- | --- |
 | R01 | First run / empty Transfers | Explains direct-link downloads and offers Add a download and help. A shared link can enter the editor immediately. |
 | R02 | Transfers | All, Active and Needs attention filters; stage and byte progress; inline pause/resume where permitted; add, search and selection actions. |
-| R03 | Add link | Multiline URL field, explicit Paste, clear and Review. Unsupported schemes receive a local error. Multiple shared links open a choice. |
-| R04 | Review download | Parsed source origin, editable filename, known or unknown size, destination, network policy, source credentials and optional expected SHA-256. Replacement-link reviews carry the complete confirmed form into restart. |
+| R03 | Add link | Paste or share a link, then tap Start download. The app checks the source and starts the transfer using the defaults. Download options allow overrides for filename, destination, network and expected SHA-256 on the same screen. Replacement links still require restart confirmation. |
+| R04 | Retired review route | Saved navigation state for the former review screen opens Add link. |
 | R05 | Destination | Current folder, provider-reported space when available, public Downloads on API 29+, and Android's folder picker. A prepared separate copy has an explicit Retry save action. |
 | R06 | Transfer detail | Network, verification and saving stages; their applicable progress and actions; source origin, destination, checksum state and expandable technical details. Recovery choices depend on durable task state. |
 | R07 | Files | Search, type filters, newest/oldest/name/size sorting and file rows with metadata and access state. |
