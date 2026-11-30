@@ -193,17 +193,17 @@ class NativeAppSmokeTest {
         compose.waitUntil(15_000) { !graph.repository.state.value.loading }
         val before = graph.repository.state.value.tasks.map { it.id }.toSet()
         share(url)
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Start with a link").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Enter the download URL").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("download-review").performScrollTo().performClick()
         if (Uri.parse(url).scheme.equals("http", ignoreCase = true)) {
             compose.onNodeWithText("Allow HTTP for this task").performClick()
         }
         compose.waitUntil(30_000) {
-            compose.onAllNodesWithText("Make it yours").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithText("File and save options").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithText("Use this network once").fetchSemanticsNodes().isNotEmpty()
         }
         if (compose.onAllNodesWithText("Use this network once").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Use this network once").performClick()
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("Make it yours").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("File and save options").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("download-filename").performTextReplacement("bmd-device-test-${UUID.randomUUID()}.bin")
         compose.onNodeWithText("Advanced options").performScrollTo().performClick()
         compose.onNodeWithTag("download-sha256").performScrollTo().performTextReplacement(expectedHash)
@@ -260,19 +260,19 @@ class NativeAppSmokeTest {
             val before = graph.repository.state.value.tasks.map { it.id }.toSet()
             val initialDestination = graph.repository.state.value.settings.defaultDestination.displayName
             share(url)
-            compose.waitUntil(10_000) { hasText("Start with a link") }
+            compose.waitUntil(10_000) { hasText("Enter the download URL") }
             compose.onNodeWithTag("download-review").performScrollTo().performClick()
             if (Uri.parse(url).scheme.equals("http", ignoreCase = true)) {
                 compose.onNodeWithText("Allow HTTP for this task").performClick()
             }
-            compose.waitUntil(30_000) { hasText("Make it yours") || hasText("Use this network once") }
+            compose.waitUntil(30_000) { hasText("File and save options") || hasText("Use this network once") }
             if (hasText("Use this network once")) compose.onNodeWithText("Use this network once").performClick()
-            compose.waitUntil(30_000) { hasText("Make it yours") }
+            compose.waitUntil(30_000) { hasText("File and save options") }
 
             compose.onNodeWithText(initialDestination, substring = false).performScrollTo().performClick()
             compose.onNodeWithText("Choose a folder", substring = false).performScrollTo().performClick()
             chooseRealSafTestFolder(device)
-            compose.waitUntil(20_000) { hasText("Make it yours") }
+            compose.waitUntil(20_000) { hasText("File and save options") }
             compose.onNodeWithText("Download/BmdDeviceTest", substring = false).assertExists()
             compose.onNodeWithTag("download-filename").performTextReplacement("bmd-saf-test-${UUID.randomUUID()}.bin")
             compose.onNodeWithText("Any network", substring = false).performScrollTo().performClick()

@@ -168,7 +168,7 @@ class ReleaseRuntimeTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         assertNotNull("Production package has no text-share entry point", context.packageManager.resolveActivity(request, 0))
         context.startActivity(request)
-        await(By.text("Start with a link"), 15_000)
+        await(By.text("Enter the download URL"), 15_000)
     }
 
     private fun reviewSharedLink(plainHttp: Boolean) {
@@ -180,7 +180,7 @@ class ReleaseRuntimeTest {
         val end = SystemClock.elapsedRealtime() + remaining(50_000)
         while (SystemClock.elapsedRealtime() < end) {
             if (device.hasObject(By.text("Use this network once"))) clickText("Use this network once")
-            if (device.hasObject(By.text("Make it yours"))) return
+            if (device.hasObject(By.text("File and save options"))) return
             SystemClock.sleep(150)
         }
         throw AssertionError("The actual source probe did not reach Review during $phase")
