@@ -77,9 +77,6 @@ class BmdRepository(private val graph: BmdGraph) : BmdUiStore {
         val duplicate = dao.duplicate(source.url)?.id
         val network = graph.networks.select(request.networkPolicy, request.allowMeteredOnce)
         if (network == null) {
-            if (request.networkPolicy == NetworkPolicy.UNMETERED && !request.allowMeteredOnce && graph.networks.anyNetwork()) {
-                throw BmdUiException("Only a metered network is available. Allow it for this download or wait for an unmetered connection.", BmdUiException.Recovery.METERED_CONSENT)
-            }
             return@withContext LinkReview(source.url, source.origin, name, warning = "Offline. The file will be checked when an allowed network is available.", existingTaskId = duplicate)
         }
         val lease = graph.networks.admit(network, request.networkPolicy, request.allowMeteredOnce)

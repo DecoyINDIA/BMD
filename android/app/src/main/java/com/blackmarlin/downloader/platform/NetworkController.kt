@@ -35,7 +35,7 @@ class NetworkController(context: Context, private val engine: EngineBridge, priv
         manager.registerNetworkCallback(NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), object : ConnectivityManager.NetworkCallback() {
             override fun onLost(network: Network) { blocked.remove(network); invalidate(network) }
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                leases.values.filter { it.network == network && !eligibleCaps(caps, it.policy, it.allowMetered) }.forEach(::invalidate)
+                leases.values.filter { it.network == network && !eligibleCaps(caps) }.forEach(::invalidate)
             }
             override fun onBlockedStatusChanged(network: Network, isBlocked: Boolean) {
                 blocked[network] = isBlocked
@@ -52,15 +52,14 @@ class NetworkController(context: Context, private val engine: EngineBridge, priv
             }
         })
     }
-    private fun eligibleCaps(caps: NetworkCapabilities, policy: NetworkPolicy, allowMetered: Boolean) =
-        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            (policy == NetworkPolicy.ANY || allowMetered || caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+    private fun eligibleCaps(caps: NetworkCapabilities) =
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     override fun eligible(network: Network, policy: NetworkPolicy, allowMetered: Boolean): Boolean {
         if (blocked[network] == true) return false
         val caps = manager.getNetworkCapabilities(network) ?: return false
         val active = manager.activeNetwork
         if (active != null && active != network && manager.getNetworkCapabilities(active)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true) return false
-        return eligibleCaps(caps, policy, allowMetered)
+        return eligibleCaps(caps)
     }
     override fun metered(network: Network) = manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) != true
     override fun select(policy: NetworkPolicy, allowMetered: Boolean): Network? {

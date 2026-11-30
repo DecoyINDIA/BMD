@@ -130,12 +130,6 @@ fun ReviewDownloadScreen(state: BmdAppState, session: BmdSession, model: BmdView
         if (destinationNeedsPicker) InfoBanner("Choose a save folder", "On this Android version, choose a folder with Android's picker before starting.",
             action = "Choose folder", onAction = { model.destination() })
         ContentCard {
-            SectionTitle("Network for this download")
-            ChoiceRow("Unmetered only", "Wait for a network Android marks as unmetered.", draft.networkPolicy == NetworkPolicy.UNMETERED, { model.setDraftNetwork(NetworkPolicy.UNMETERED) })
-            ChoiceRow("Any network", "Allow metered data for this download.", draft.networkPolicy == NetworkPolicy.ANY, { model.setDraftNetwork(NetworkPolicy.ANY) })
-            if (draft.allowMeteredOnce) Text("Metered access allowed once for this task.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
-        }
-        ContentCard {
             TextButton({ advanced = !advanced }, Modifier.fillMaxWidth()) {
                 Text("Advanced options", Modifier.weight(1f)); Icon(if (advanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
             }

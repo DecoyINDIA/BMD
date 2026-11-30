@@ -66,7 +66,7 @@ fun SettingsScreen(state: BmdAppState, model: BmdViewModel) {
         }
         SectionTitle("Preferences")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsRow(Icons.Outlined.Wifi, "Network and performance", if (state.settings.defaultNetwork == NetworkPolicy.UNMETERED) "Unmetered by default" else "Any network by default", { model.navigate(BmdScreen.NETWORK) })
+            SettingsRow(Icons.Outlined.Wifi, "Network and performance", "Download concurrency", { model.navigate(BmdScreen.NETWORK) })
             SettingsRow(Icons.Outlined.Storage, "Storage and cleanup", state.settings.defaultDestination.displayName, { model.navigate(BmdScreen.STORAGE) })
             SettingsRow(Icons.Outlined.ColorLens, "Appearance", state.settings.theme.label(), { model.navigate(BmdScreen.APPEARANCE) })
             SettingsRow(Icons.Outlined.NotificationsNone, "Notifications", if (state.notificationPermissionGranted && state.transferChannelEnabled) "Progress and file-ready updates" else "Some notifications are off", { model.navigate(BmdScreen.NOTIFICATIONS) })
@@ -92,39 +92,23 @@ fun SettingsScreen(state: BmdAppState, model: BmdViewModel) {
 @Composable
 fun NetworkScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
     val settings = state.settings
-    var network by rememberSaveable(settings.defaultNetwork) { mutableStateOf(settings.defaultNetwork) }
     var active by rememberSaveable(settings.maxActiveTransfers) { mutableStateOf(settings.maxActiveTransfers) }
     var segments by rememberSaveable(settings.segmentsPerTransfer) { mutableStateOf(settings.segmentsPerTransfer) }
     var global by rememberSaveable(settings.globalSegmentLimit) { mutableStateOf(settings.globalSegmentLimit) }
     var perHost by rememberSaveable(settings.perHostLimit) { mutableStateOf(settings.perHostLimit) }
-    var speed by rememberSaveable(settings.speedLimitBytesPerSecond) { mutableStateOf(if (settings.speedLimitBytesPerSecond == 0L) "" else (settings.speedLimitBytesPerSecond / 1024).toString()) }
-    val speedValue = if (speed.isBlank()) 0L else speed.toLongOrNull()
-    val validSpeed = speedValue != null && speedValue in 0..1_048_576L
     ScreenBody(Modifier.imePadding()) {
         PageIntro("A sensible pace", "Balance download speed, data use and battery. These defaults apply to future requests or at a safe transfer boundary.")
         ContentCard {
-            SectionTitle("Default network")
-            ChoiceRow("Unmetered only", "Wait for a connection Android marks as unmetered.", network == NetworkPolicy.UNMETERED, { network = NetworkPolicy.UNMETERED })
-            ChoiceRow("Any network", "Allow future downloads to use metered data.", network == NetworkPolicy.ANY, { network = NetworkPolicy.ANY })
-        }
-        ContentCard {
-            SectionTitle("Concurrent work on unmetered networks")
+            SectionTitle("Concurrent downloads")
             NumberStepper("Active downloads", active, 1..2) { active = it }
             NumberStepper("Connections per download", segments, 1..2) { segments = it }
             NumberStepper("Total connection limit", global, 1..4) { global = it }
             NumberStepper("Connections per source", perHost, 1..2) { perHost = it }
             Text("The lowest applicable limit wins. Sources without usable range support use one connection.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        InfoBanner("Keep metered use predictable", "Metered downloads use one active transfer and one connection. More connections do not always mean more speed.")
-        ContentCard {
-            OutlinedTextField(speed, { speed = it.filter(Char::isDigit).take(8) }, Modifier.fillMaxWidth(),
-                label = { Text("Limit per transfer in KiB/s") }, supportingText = { Text("Applies to each active transfer. Leave empty or enter 0 for no limit. 1 MiB/s = 1,024 KiB/s.") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = !validSpeed)
-            if (!validSpeed) InlineError("Choose a limit between 0 and 1,048,576 KiB/s.")
-        }
-        Button({ model.updateSettings(settings.copy(defaultNetwork = network, maxActiveTransfers = active,
-            segmentsPerTransfer = segments, globalSegmentLimit = global, perHostLimit = perHost,
-            speedLimitBytesPerSecond = (speedValue ?: 0) * 1024)) }, Modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = validSpeed && !session.busy) { Text("Save defaults") }
+        Button({ model.updateSettings(settings.copy(maxActiveTransfers = active,
+            segmentsPerTransfer = segments, globalSegmentLimit = global, perHostLimit = perHost)) },
+            Modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = !session.busy) { Text("Save defaults") }
         TextButton(model::resetNetworkSettings, Modifier.align(Alignment.CenterHorizontally), enabled = !session.busy) { Text("Reset network defaults") }
     }
 }

@@ -105,14 +105,12 @@ class TransferCoordinator internal constructor(
             try {
                 val settings = graph.preferences.state.value
                 val networkRuns = active.values.filter { !it.local }
-                val metered = networks.metered(lease.network)
                 val host = DownloadPolicy.parse(task.sourceUrl, task.httpConsent).host
                 val hostUsed = networkRuns.filter { DownloadPolicy.parse(it.task.sourceUrl, it.task.httpConsent).host == host }.sumOf { it.connections }
                 val globalFree = settings.globalSegmentLimit - networkRuns.sumOf { it.connections }
                 val hostFree = settings.perHostLimit - hostUsed
-                val count = minOf(if (metered) 1 else settings.segmentsPerTransfer, globalFree, hostFree)
-                if (networkRuns.size >= (if (metered) 1 else settings.maxActiveTransfers) || count < 1 ||
-                    networkRuns.any { it.lease?.let { l -> networks.metered(l.network) } == true }) {
+                val count = minOf(settings.segmentsPerTransfer, globalFree, hostFree)
+                if (networkRuns.size >= settings.maxActiveTransfers || count < 1) {
                     dao.update(task.copy(stage = "QUEUED", detail = "Waiting for a transfer slot.", updatedAt = System.currentTimeMillis()))
                     return@withContext null
                 }
@@ -269,7 +267,7 @@ class TransferCoordinator internal constructor(
             .put("privateDirectory", graph.directory(task.id).absolutePath).put("fileName", task.name)
             .put("resume", File(graph.directory(task.id), "payload.bmd.json").isFile).put("expectedSha256", task.expectedSha256)
             .put("network", JSONObject().put("handle", lease.handle).put("generation", lease.generation))
-            .put("maxConnections", count).put("speedLimitBytesPerSecond", graph.preferences.state.value.speedLimitBytesPerSecond.takeIf { it > 0 })
+            .put("maxConnections", count)
     }
 
     private suspend fun startUnderGate(run: Run, request: JSONObject) = graph.gate.withLock {

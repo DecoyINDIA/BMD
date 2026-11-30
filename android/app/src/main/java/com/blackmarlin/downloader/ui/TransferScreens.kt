@@ -123,7 +123,6 @@ fun TransferDetailScreen(state: BmdAppState, session: BmdSession, model: BmdView
             KeyValue("Source", task.origin)
             HorizontalDivider()
             KeyValue("Save location", task.destination.displayName)
-            KeyValue("Network", if (task.networkPolicy == NetworkPolicy.UNMETERED) "Unmetered only" else "Any network")
             if (task.createdAt > 0) KeyValue("Added", formatDate(task.createdAt))
             if (task.expectedSha256 != null) KeyValue("Expected SHA-256", task.expectedSha256)
             if (task.stage !in setOf(TransferStage.COMPLETE, TransferStage.CANCELED)) TextButton({ model.destination(task.id) }) { Text("Change save location") }
@@ -183,7 +182,7 @@ private fun TaskRecoveryPanel(task: UiTask, busy: Boolean, model: BmdViewModel) 
         task.stage == TransferStage.WAITING_ANDROID -> InfoBanner("Waiting for Android", task.detail ?: "Android could not admit this work in the background. Resume while the app is visible when you are ready.")
         task.stage == TransferStage.INTERRUPTED -> InfoBanner("Ready to recover", task.detail ?: "The previous transfer was interrupted. Resume to validate and continue the saved partial.")
         task.stage == TransferStage.WAITING_VERIFY -> InfoBanner("Downloaded, waiting to verify", task.detail ?: "The expected checksum still needs to be checked. Continue verification while the app is visible.")
-        task.stage == TransferStage.WAITING_NETWORK -> InfoBanner("Waiting for an eligible connection", task.detail ?: if (task.networkPolicy == NetworkPolicy.UNMETERED) "This task is waiting for an unmetered network. You can pause it while you wait." else "The download will be retried when an eligible connection is available.")
+        task.stage == TransferStage.WAITING_NETWORK -> InfoBanner("Waiting for an eligible connection", task.detail ?: "The download will be retried when a connection is available.")
         task.stage == TransferStage.FAILED -> ContentCard {
             val retryOperation = when {
                 TaskOperation.RETRY in task.permittedActions -> TaskOperation.RETRY
