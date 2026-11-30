@@ -387,8 +387,8 @@ id = "options-connection"
 page = "options.md"
 under = "Connection"
 take = "options:connection"
-alt = "Options on its Connection page: connections per download, the network adapter and per-server exceptions"
-caption = "Connection: how many connections, through which network adapter."
+alt = "Options on its Connection page: the network adapter and the DNS list"
+caption = "Connection: through which network adapter, and the DNS."
 
 [[shot]]
 id = "options-proxy"
