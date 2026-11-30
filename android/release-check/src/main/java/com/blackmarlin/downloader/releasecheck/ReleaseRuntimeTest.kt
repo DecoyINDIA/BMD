@@ -174,6 +174,7 @@ class ReleaseRuntimeTest {
         }
         val end = SystemClock.elapsedRealtime() + remaining(50_000)
         while (SystemClock.elapsedRealtime() < end) {
+            dismissNotificationEducation()
             if (device.hasObject(By.text("Use this network once"))) clickText("Use this network once")
             if (device.hasObject(By.text("Transfer details"))) return
             SystemClock.sleep(150)

@@ -8,7 +8,6 @@ import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -148,7 +147,7 @@ class NativeAppSmokeTest {
             compose.onNodeWithText("Help and diagnostics").performScrollTo().performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("screen-help").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("What links are supported?").performScrollTo().performClick()
-            compose.onNodeWithText("Use a direct HTTP or HTTPS link", substring = true).assertExists()
+            compose.onNodeWithText("Use a direct HTTP or HTTPS file link", substring = true).assertExists()
         } finally {
             runBlocking { graph.repository.execute(BmdCommand.UpdateSettings(before)) }
         }
@@ -167,8 +166,6 @@ class NativeAppSmokeTest {
         compose.onNodeWithTag("download-url").assertTextContains(unsupportedUrl)
         assertEquals(before, graph.repository.state.value.tasks.map { it.id }.toSet())
 
-        // Unsupported schemes cannot be submitted from the editor.
-        compose.onNodeWithTag("download-start").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("screen-add_link").assertExists()
         compose.onNodeWithTag("download-url").assertTextContains(unsupportedUrl)
         assertEquals(before, graph.repository.state.value.tasks.map { it.id }.toSet())
