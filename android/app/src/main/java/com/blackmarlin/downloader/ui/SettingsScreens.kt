@@ -262,6 +262,7 @@ fun HelpScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
             }
         }
         TextButton({ model.openExternal("https://github.com/DecoyINDIA/BMD/issues") }) { Text("Open project support") }
+        TextButton({ model.openExternal("https://xolver.in/products/bmd/") }) { Text("Powered by Xolver") }
     }
 }
 
@@ -289,6 +290,7 @@ fun AboutScreen(state: BmdAppState, model: BmdViewModel) {
             BrandEmblem(large = true)
             Text("Black Marlin Downloader", style = MaterialTheme.typography.headlineMedium)
             Text("Native Android. A Rust download engine.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton({ model.openExternal("https://xolver.in/products/bmd/") }) { Text("Powered by Xolver") }
             if (state.versionName.isNotBlank()) KeyValue("Version", state.versionName)
             if (state.engineRevision.isNotBlank()) KeyValue("Engine revision", state.engineRevision)
         }

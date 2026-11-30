@@ -5,6 +5,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-11-30
+
+### Added
+
+- **Windows and Android:** About and Help link to the Black Marlin product page with a **Powered by Xolver** attribution. The Windows installer shows the same link on Select Additional Tasks.
+
 ## [1.2.1] - 2026-11-30
 
 ### Changed

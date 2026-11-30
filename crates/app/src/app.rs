@@ -8652,6 +8652,7 @@ impl App {
                 I("Tell a &friend", Cmd::TellFriend, true, false),
                 // BMD's, not IDM's: the creator's GitHub Sponsors page, asked for only.
                 I("Support &BMD", Cmd::Support, true, false),
+                I("Powered by Xolver", Cmd::HelpPage(""), true, false),
             ],
         };
         // View → Theme (BMD's, #45), after Always dark; then Draw with (#89, #206), where wgpu is

@@ -32,7 +32,8 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=DecoyINDIA
-AppPublisherURL=https://xolver.in/products/bmd/
+#define ProductURL "https://xolver.in/products/bmd/"
+AppPublisherURL={#ProductURL}
 AppSupportURL=https://xolver.in/products/bmd/#help
 AppUpdatesURL=https://github.com/DecoyINDIA/BMD/releases
 AppCopyright=Copyright (C) 2026 DecoyINDIA
@@ -190,10 +191,34 @@ Type: files; Name: "{app}\store.marker"
 const
   RunningMutex = 'BlackMarlinDownloader.Running';
 
+var
+  XolverLink: TNewLinkLabel;
+
+procedure OpenXolver(Sender: TObject; const Link: String; LinkType: TSysLinkType);
+var
+  ErrorCode: Integer;
+begin
+  ShellExecAsOriginalUser('open', '{#ProductURL}', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+end;
+
 procedure InitializeWizard;
 begin
   { Leave room for DPI-scaled checkbox glyphs and their captions. }
   WizardForm.TasksList.Offset := ScaleX(8);
+  XolverLink := TNewLinkLabel.Create(WizardForm);
+  XolverLink.Caption := '<a href="{#ProductURL}">Powered by Xolver</a>';
+  XolverLink.OnLinkClick := @OpenXolver;
+  XolverLink.UseVisualStyle := True;
+  XolverLink.Parent := WizardForm;
+  XolverLink.Left := WizardForm.ClientWidth - WizardForm.CancelButton.Left - WizardForm.CancelButton.Width;
+  XolverLink.Top := WizardForm.CancelButton.Top + (WizardForm.CancelButton.Height - XolverLink.Height) div 2;
+  XolverLink.Anchors := [akLeft, akBottom];
+  XolverLink.Visible := False;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  XolverLink.Visible := CurPageID = wpSelectTasks;
 end;
 
 { /relaunch=1 on the command line (BMD's Update now): start BMD again after installing. }
