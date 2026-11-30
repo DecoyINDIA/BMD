@@ -12,6 +12,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Windows and Android:** About and Help link to the Black Marlin product page with a **Powered by Xolver** attribution. The Windows installer shows the same link on Select Additional Tasks.
 - **Android:** Supported links can start downloading directly. Public Instagram Reels with downloadable video use the Android HTTPS transfer path.
 
+### Changed
+
+- **Android:** Downloads can use metered connections, and the network and per-transfer speed limit controls have been removed. Existing network and speed limits no longer restrict transfers.
+
 ## [1.2.1] - 2026-11-30
 
 ### Changed
