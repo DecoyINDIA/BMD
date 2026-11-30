@@ -69,6 +69,7 @@
         <item quantity="one">%d saved file</item>
         <item quantity="other">%d saved files</item>
     </plurals>
+    <string name="share_target_label">Download with Black Marlin</string>
     <string name="quick_download_widget">Quick Download</string>
     <string name="quick_download_url">File URL</string>
     <string name="quick_download_paste">Paste link</string>

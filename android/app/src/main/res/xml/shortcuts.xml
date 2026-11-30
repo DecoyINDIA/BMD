@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Direct Share: lets the system's share sheet show Black Marlin in its top row. The category
+     must match the one the app puts on its published shortcut (platform/ShareTarget.kt). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target
+        android:targetClass="com.blackmarlin.downloader.MainActivity"
+        android:targetPackage="@string/share_target_package">
+        <data android:mimeType="text/plain" />
+        <category android:name="com.blackmarlin.downloader.category.SHARE_TARGET" />
+    </share-target>
+</shortcuts>

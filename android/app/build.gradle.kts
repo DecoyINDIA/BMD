@@ -26,6 +26,8 @@ android {
         versionCode = 8
         versionName = "1.2.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // shortcuts.xml cannot use the manifest's ${applicationId}; the debug suffix is set below.
+        resValue("string", "share_target_package", "com.blackmarlin.downloader")
         buildConfigField("String", "ENGINE_REVISION", "\"${nativeRevision.get()}\"")
         ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
     }
@@ -57,7 +59,10 @@ android {
         }
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
+        debug {
+            applicationIdSuffix = ".debug"; versionNameSuffix = "-debug"
+            resValue("string", "share_target_package", "com.blackmarlin.downloader.debug")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

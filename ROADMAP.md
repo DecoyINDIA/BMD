@@ -11,6 +11,7 @@ issue, where the details and the discussion are. Released changes are in
 ## Android
 
 - ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 stream through Android HTTPS and use the existing verification and save flow.
+- ✅ Black Marlin appears in the top row of the system share sheet (Direct Share), so a link shared from Instagram, X, YouTube or TikTok reaches it in one tap.
 
 ## Version 0.5.0
 
