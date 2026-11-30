@@ -135,11 +135,9 @@ class TransferCoordinatorTest {
     }
 
     @Test
-    fun networkAdmissionReleasesLeaseWhenMeteringThrows() = runBlocking {
-        val task = sampleTask("task-metering-error", 10_005)
+    fun networkAdmissionReleasesLeaseWhenGenerationOverflows() = runBlocking {
+        val task = sampleTask("task-generation-error", 10_005).copy(runGeneration = Long.MAX_VALUE)
         graph.db.tasks().insert(task)
-        val failure = IllegalStateException("metering failed")
-        networks.meteringFailure = failure
 
         val thrown = runCatching {
             coordinator.runNetwork(task.id, task.scheduleEpoch, null, false) {
@@ -147,8 +145,7 @@ class TransferCoordinatorTest {
             }
         }.exceptionOrNull()
 
-        assertEquals(failure.javaClass, thrown?.javaClass)
-        assertEquals(failure.message, thrown?.message)
+        assertTrue(thrown is ArithmeticException)
         assertFalse(coordinator.hasOwner(task.id))
         assertNull(graph.db.tasks().task(task.id)!!.ownerSession)
         assertEquals("The unclaimed lease must be released once", 1, networks.releaseCount)
@@ -169,7 +166,6 @@ class TransferCoordinatorTest {
     private class FakeNetworkGateway(private val network: Network) : NetworkGateway {
         var releaseCount = 0
             private set
-        var meteringFailure: IllegalStateException? = null
         override fun select(policy: NetworkPolicy, allowMetered: Boolean): Network = network
         override fun admit(network: Network, policy: NetworkPolicy, allowMetered: Boolean): NetworkLease =
             NetworkLease(network, 1L, policy, allowMetered)
@@ -177,10 +173,7 @@ class TransferCoordinatorTest {
             releaseCount++
             lease.valid.set(false)
         }
-        override fun metered(network: Network): Boolean {
-            meteringFailure?.let { throw it }
-            return false
-        }
+        override fun metered(network: Network): Boolean = false
         override fun eligible(network: Network, policy: NetworkPolicy, allowMetered: Boolean): Boolean = true
     }
 }
