@@ -338,7 +338,7 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 | :--- | :--- |
 | **Product & Extension Downloads** | **69** (excludes 33 auxiliary files; zero double-counting) |
 | **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 102 |
-| **Latest Release** | [BMD `v1.0.0`](https://github.com/DecoyINDIA/BMD/releases/tag/v1.0.0) |
+| **Latest Release** | [BMD `v1.2.0`](https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.0) |
 | **Growth Windows** | 24h: +10 · 7d: pending · 30d: pending |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
@@ -374,14 +374,14 @@ Next up in [`ROADMAP.md`](ROADMAP.md): Orca screen-reader & Flatpak native-messa
 
 ## 15 · Download Center
 
-BMD **1.0.0** · [Release notes](https://github.com/DecoyINDIA/BMD/releases/tag/v1.0.0) · [Xolver Downloads](https://xolver.in/downloads/?product=bmd)
+BMD **1.2.0** · [Release notes](https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.0) · [Xolver Downloads](https://xolver.in/downloads/?product=bmd)
 
 | Platform | Download |
 | :--- | :--- |
-| Windows 10 / 11, x64 | [Windows installer](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/BMD-1.0.0-setup.exe) (unsigned) |
-| Android 8.0+, ARM64 or x86_64 | [Signed Android APK](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/BMD-1.0.0-android-signed.apk) |
+| Windows 10 / 11, x64 | [Windows installer](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.0/BMD-1.2.0-setup.exe) (unsigned) |
+| Android 8.0+, ARM64 or x86_64 | [Signed Android APK](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.0/BMD-1.2.0-android-signed.apk) |
 
-Verify the downloaded file with the [SHA-256 manifest](https://github.com/DecoyINDIA/BMD/releases/download/v1.0.0/SHA256SUMS.txt). See the [server guide](docs/server.md) for Docker and headless use.
+Verify the downloaded file with the [SHA-256 manifest](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.0/SHA256SUMS.txt). See the [server guide](docs/server.md) for Docker and headless use.
 
 ---
 

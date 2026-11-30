@@ -864,7 +864,7 @@ impl AddUrl {
             ctx,
             "add-url",
             "Enter new address to download",
-            [560.0, 93.0],
+            [560.0, 156.0],
             false,
             winui::BG(),
             |ui, o| {
@@ -872,12 +872,12 @@ impl AddUrl {
                 // i18n: noun: the web address (URL)
                 winui::text(
                     &p,
-                    o.x + 12.0,
-                    o.y + 25.0,
+                    o.x + 16.0,
+                    o.y + 22.0,
                     crate::i18n::t("Address"),
                     winui::TEXT(),
                 );
-                let addr_rc = r(o, 68.0, 11.0, 396.0, 21.0);
+                let addr_rc = r(o, 16.0, 28.0, 528.0, 28.0);
                 let addr = winui::combo_edit(ui, addr_rc, &mut self.address);
                 // An error about the address goes once it is edited.
                 if addr.changed() {
@@ -923,18 +923,18 @@ impl AddUrl {
 
                 winui::group_box(
                     &p,
-                    r(o, 11.0, 45.0, 453.0, 40.0),
+                    r(o, 16.0, 72.0, 528.0, 40.0),
                     Some(winui::caption_gap(
                         &p,
-                        o.x + 20.0,
-                        o.x + 124.0,
+                        o.x + 24.0,
+                        o.x + 128.0,
                         "Use authorization",
                         false,
                     )),
                 );
                 winui::checkbox(
                     ui,
-                    o + vec2(20.0, 39.0),
+                    o + vec2(24.0, 66.0),
                     &mut self.auth,
                     "Use authorization",
                     true,
@@ -945,24 +945,24 @@ impl AddUrl {
                     winui::TEXT_DISABLED()
                 };
                 // i18n: noun: the user name and password section
-                winui::text(&p, o.x + 84.0, o.y + 69.0, crate::i18n::t("Login"), label);
+                winui::text(&p, o.x + 32.0, o.y + 96.0, crate::i18n::t("Login"), label);
                 winui::edit(
                     ui,
-                    r(o, 116.0, 55.0, 117.0, 23.0),
+                    r(o, 94.0, 82.0, 172.0, 24.0),
                     &mut self.login,
                     self.auth,
                     false,
                 );
                 winui::text(
                     &p,
-                    o.x + 289.0,
-                    o.y + 69.0,
+                    o.x + 280.0,
+                    o.y + 96.0,
                     crate::i18n::t("Password"),
                     label,
                 );
                 winui::edit(
                     ui,
-                    r(o, 342.0, 55.0, 113.0, 23.0),
+                    r(o, 352.0, 82.0, 176.0, 24.0),
                     &mut self.password,
                     self.auth,
                     true,
@@ -970,7 +970,7 @@ impl AddUrl {
 
                 let ok = winui::button(
                     ui,
-                    r(o, 475.0, 12.0, 79.0, 19.0),
+                    r(o, 448.0, 120.0, 96.0, 28.0),
                     "OK",
                     ButtonKind::Default,
                     false,
@@ -979,7 +979,7 @@ impl AddUrl {
                 .clicked();
                 let cancel = winui::button(
                     ui,
-                    r(o, 475.0, 40.0, 79.0, 21.0),
+                    r(o, 344.0, 120.0, 96.0, 28.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
@@ -988,26 +988,14 @@ impl AddUrl {
                 .clicked();
                 if let Some(e) = &self.error {
                     let red = winui::ERROR();
-                    // Ends before the OK / Cancel buttons; whole on hover when cut.
-                    // On the group box's top line, over a strip of the dialog's colour (as a
-                    // caption sits on its line), not struck through by it.
-                    let w = winui::text_width(&p, e).min(465.0 - 140.0) + 6.0;
-                    winui::fill_l(
-                        &p,
-                        o.x + 137.0,
-                        o.y + 39.0,
-                        o.x + 137.0 + w,
-                        o.y + 52.0,
-                        winui::BG(),
-                    );
                     winui::fit(
                         ui,
                         &p,
-                        o.x + 140.0,
-                        o.y + 49.0,
+                        o.x + 16.0,
+                        o.y + 138.0,
                         e,
                         red,
-                        o.x + 465.0,
+                        o.x + 332.0,
                         "add-url-error",
                     );
                 }

@@ -30,9 +30,9 @@ scroll = "overlay"
 focus = "ring"
 
 [sizes]
-radius = 6
-"radius.button" = 6
-"radius.part" = 5
+radius = 8
+"radius.button" = 8
+"radius.part" = 4
 "radius.check" = 4
 "radius.flyout" = 12
 "radius.menu-item" = 6
@@ -40,8 +40,10 @@ radius = 6
 "radius.popup" = 10
 border = 1
 "focus-line" = 2
-"list.row" = 34
-"list.header" = 32
+"font.ui" = 13
+"font.dialog" = 12
+"list.row" = 36
+"list.header" = 36
 
 [seeds.light]
 background = "#d3d6d1"

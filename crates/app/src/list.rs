@@ -133,7 +133,7 @@ pub const UPLOAD: usize = 12;
 /// ([`status_width`]). Linux draws with fontconfig's interface font, often DejaVu Sans, wider
 /// than IBM Plex Sans.
 pub const DEFAULT_WIDTHS: [f32; COLS] = [
-    150.0, 20.0, 75.0, 136.0, 75.0, 95.0, 65.0, 200.0, 145.0, 62.0, 64.0, 92.0, 100.0,
+    208.0, 20.0, 80.0, 136.0, 80.0, 104.0, 65.0, 200.0, 145.0, 62.0, 64.0, 92.0, 100.0,
 ];
 /// Default display order: Source first, then IDM's, a torrent's three columns after its rate, and
 /// Added after Last Try Date.
@@ -1221,15 +1221,15 @@ pub fn show(
                         progress
                     };
                     let track = Rect::from_min_max(
-                        pos2(tx, top + row_h() - 7.0),
-                        pos2(x1 - 8.0, top + row_h() - 4.0),
+                        pos2(tx, top + row_h() - 9.0),
+                        pos2(x1 - 8.0, top + row_h() - 5.0),
                     );
-                    clip.rect_filled(screen(track), 1.5, colors.progress_track);
+                    clip.rect_filled(screen(track), 2.0, colors.progress_track);
                     let fill = Rect::from_min_size(
                         track.min,
                         egui::vec2(track.width() * progress, track.height()),
                     );
-                    clip.rect_filled(screen(fill), 1.5, colors.progress_bar);
+                    clip.rect_filled(screen(fill), 2.0, colors.progress_bar);
                 }
             }
         }

@@ -1879,9 +1879,8 @@ pub enum ToolbarEvent {
 /// Paint the etch (y 20, 21) and the toolbar band (y 22–91).
 /// Client y where the panes (Categories, list) start: below the toolbar band, in both modes.
 pub fn pane_top() -> f32 {
-    // BMD's look: a compact, icon-only toolbar (54 = its 52 px band and the etch's 2).
     if crate::theme::emerald_workspace() {
-        54.0
+        62.0
     } else {
         70.0
     }
@@ -1920,9 +1919,8 @@ pub fn toolbar(
     }
     // Both modes (light-main.md; dark changes only colours): Tahoma labels, 66 px buttons, a
     // 68 px band.
-    // BMD's look: icons alone in a 52 px band, their names on hover, as a Mac app's toolbar.
     let (font, base_w, band_h) = if emerald {
-        (winui::segoe(), 40.0f32, 52.0)
+        (winui::segoe(), 40.0f32, 60.0)
     } else {
         (winui::tahoma(), 66.0f32, 68.0)
     };
@@ -1960,7 +1958,24 @@ pub fn toolbar(
             (ext + icon_space, if is_dropdown(icon) { 15.0 } else { 0.0 })
         })
         .collect();
-    let available = width - 2.0 * gutter;
+    let starts_group = |icon| {
+        matches!(
+            icon,
+            Icon::Resume | Icon::Delete | Icon::StartQueue | Icon::Scheduler
+        )
+    };
+    let group_gap = 10.0;
+    let groups = buttons
+        .iter()
+        .filter(|(icon, ..)| starts_group(*icon))
+        .count();
+    let available = width
+        - 2.0 * gutter
+        - if emerald {
+            group_gap * groups as f32
+        } else {
+            0.0
+        };
     let primary_width = emerald
         .then(|| buttons.iter().position(|(icon, ..)| *icon == Icon::AddUrl))
         .flatten()
@@ -2003,6 +2018,22 @@ pub fn toolbar(
     // Each button's leading x, for its drop-down menu opened from the keys.
     let mut lefts = Vec::with_capacity(buttons.len());
     for (i, (icon, label, enabled)) in buttons.iter().enumerate() {
+        if emerald && starts_group(*icon) {
+            if *icon == Icon::Scheduler {
+                let end_group_width = base_w * (buttons.len() - i) as f32;
+                x = x.max(o.x + width - gutter - end_group_width - group_gap);
+            }
+            let center = band.center().y;
+            fill(
+                &p,
+                x + 4.0,
+                center - 11.0,
+                x + 4.0,
+                center + 11.0,
+                c.header_line,
+            );
+            x += group_gap;
+        }
         lefts.push(x);
         let full = crate::i18n::tc("toolbar", label);
         let dropdown = is_dropdown(icon);
@@ -2069,24 +2100,15 @@ pub fn toolbar(
             } else {
                 None
             };
-            // The primary action: a pill on a soft shadow of its own colour. The others: a
-            // rounded capsule that fades in under the pointer (0.12 s) and deepens pressed.
-            let inset = if primary { 11.0 } else { 8.0 };
+            let radius = crate::theme::metrics().button_radius;
+            let inset = 10.0;
             let button = winui::rect(Rect::from_min_size(
                 pos2(x + 2.0, band.top() + inset),
                 vec2(total - 4.0, band_h - 2.0 * inset),
             ));
             if primary {
                 let face = face.unwrap_or(c.button_accent);
-                let glow = egui::epaint::Shadow {
-                    offset: [0, 2],
-                    blur: 10,
-                    spread: 0,
-                    color: face.gamma_multiply(0.35),
-                };
-                let round = (button.height() / 2.0).round() as u8;
-                p.add(glow.as_shape(button, round));
-                p.rect_filled(button, button.height() / 2.0, face);
+                p.rect_filled(button, radius, face);
             } else {
                 let hot = ui.ctx().animate_bool_with_time(
                     resp.id.with("hot"),
@@ -2099,7 +2121,7 @@ pub fn toolbar(
                     _ => None,
                 };
                 if let Some(face) = face {
-                    p.rect_filled(button, 8.0, face);
+                    p.rect_filled(button, radius, face);
                 }
             }
         } else if *enabled && resp.hovered() {
@@ -2157,7 +2179,7 @@ pub fn toolbar(
         }
         let cx = x + bw / 2.0;
         let (icon_y, size, ly) = if icon_only {
-            (band.center().y, 20.0, top + 53.0)
+            (band.center().y, 22.0, top + 53.0)
         } else if emerald {
             (top + 28.0, 22.0, top + 53.0)
         } else {
@@ -2171,7 +2193,7 @@ pub fn toolbar(
         if primary {
             let center = pos2(winui::mx(lx - 10.0), band.center().y);
             let stroke = Stroke::new(1.7, primary_ink);
-            for axis in [vec2(5.0, 0.0), vec2(0.0, 5.0)] {
+            for axis in [vec2(4.0, 0.0), vec2(0.0, 4.0)] {
                 p.line_segment([center - axis, center + axis], stroke);
             }
         } else {
@@ -2407,7 +2429,7 @@ pub fn categories(
     let y0 = o.y + pane_top() + MENU_H; // frame top
     let emerald = crate::theme::emerald_workspace();
     let (row_h, caption_h, caption_y) = if emerald {
-        (28.0, 35.0, 23.0)
+        (32.0, 40.0, 26.0)
     } else {
         (16.0, 18.0, 13.0)
     };

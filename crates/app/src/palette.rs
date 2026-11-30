@@ -928,7 +928,7 @@ mod tests {
         // Emerald: flat 6-point corners, ring focus, and its chips inked rather than lettered
         // in white — the soft fill carries the near-black text in both variants.
         let emerald = builtins()[8];
-        assert_eq!(emerald.metrics.control_radius, 6.0);
+        assert_eq!(emerald.metrics.control_radius, 8.0);
         assert_eq!(emerald.controls.field_focus, FieldFocus::Ring);
         assert_eq!(emerald.controls.focus, FocusLook::Ring);
         assert_eq!(emerald.controls.button, ButtonLook::Fluent);

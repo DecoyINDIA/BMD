@@ -56,29 +56,34 @@ import com.blackmarlin.downloader.R
 fun AddLinkScreen(session: BmdSession, model: BmdViewModel) {
     val draft = session.draft
     ScreenBody(Modifier.imePadding()) {
-        PageIntro(if (draft.replacementTaskId != null) "Choose a new source" else "Start with a link",
+        PageIntro(if (draft.replacementTaskId != null) "Choose a new source" else "Enter the download URL",
             if (draft.replacementTaskId != null) "A replacement link starts this file again. Your existing partial stays safe until you confirm."
             else "Paste a direct HTTP or HTTPS file link, or share one from your browser.")
         ContentCard {
             OutlinedTextField(draft.url, model::setDraftUrl, Modifier.fillMaxWidth().testTag("download-url"),
                 label = { Text(stringResource(R.string.label_direct_link)) },
                 placeholder = { Text("https://example.com/file.zip") },
-                minLines = 3, maxLines = 6, isError = draft.error != null,
+                minLines = 2, maxLines = 6, isError = draft.error != null,
+                shape = MaterialTheme.shapes.extraSmall,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { model.reviewLink() }),
                 trailingIcon = { if (draft.url.isNotEmpty()) IconButton({ model.setDraftUrl("") }) { Icon(Icons.Outlined.Clear, stringResource(R.string.action_clear)) } },
             )
             InlineError(draft.error)
-            OutlinedButton(model::pasteLink, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(Icons.Outlined.ContentPaste, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.action_paste))
+            OutlinedButton(model::pasteLink, Modifier.heightIn(min = 48.dp), shape = MaterialTheme.shapes.small) {
+                Icon(Icons.Outlined.ContentPaste, null, Modifier.size(20.dp))
+                Text(stringResource(R.string.action_paste), Modifier.padding(start = 8.dp))
             }
             Text("The clipboard is read only when you tap Paste.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(model::reviewLink, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("download-review"),
+                enabled = draft.url.isNotBlank() && !session.busy, shape = MaterialTheme.shapes.small) {
+                if (session.busy) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text("Checking source…", Modifier.padding(start = 8.dp))
+                } else Text(stringResource(R.string.action_review))
+            }
         }
         InfoBanner("Direct files work best", "Links to archives, documents, audio, video and other downloadable files are supported. A webpage or streaming-service link may not point to a file.")
-        Button(model::reviewLink, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("download-review"), enabled = draft.url.isNotBlank() && !session.busy) {
-            if (session.busy) { CircularProgressIndicator(Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp); Text("Checking source…") }
-            else Text(stringResource(R.string.action_review))
-        }
         if (draft.url.isNotBlank()) TextButton(model::requestDiscardDraft, Modifier.align(Alignment.CenterHorizontally)) { Text("Discard draft") }
         Text(stringResource(R.string.label_no_account), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
@@ -95,7 +100,7 @@ fun ReviewDownloadScreen(state: BmdAppState, session: BmdSession, model: BmdView
         return
     }
     ScreenBody(Modifier.imePadding()) {
-        PageIntro("Make it yours", "Check the file and save options before starting.")
+        PageIntro("File and save options", "Check where the file will be saved before starting.")
         ContentCard {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 FileTypeIcon(review.mimeType)
@@ -145,7 +150,9 @@ fun ReviewDownloadScreen(state: BmdAppState, session: BmdSession, model: BmdView
             }
         }
         InlineError(draft.error)
-        Button({ model.startDownload() }, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("download-start"), enabled = !session.busy && !destinationNeedsPicker && isValidExpectedSha256(draft.expectedSha256)) {
+        Button({ model.startDownload() }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("download-start"),
+            enabled = !session.busy && !destinationNeedsPicker && isValidExpectedSha256(draft.expectedSha256),
+            shape = MaterialTheme.shapes.small) {
             if (session.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             else Text(if (draft.replacementTaskId != null) "Review restart" else stringResource(R.string.action_start))
         }

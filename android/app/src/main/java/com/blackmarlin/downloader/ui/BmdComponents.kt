@@ -65,7 +65,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.blackmarlin.downloader.R
@@ -75,7 +74,7 @@ import kotlin.math.roundToInt
 fun ScreenBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp), content = content)
+            .padding(horizontal = 20.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }
 
@@ -97,10 +96,10 @@ fun SectionTitle(title: String, trailing: (@Composable () -> Unit)? = null) {
 
 @Composable
 fun ContentCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+    Card(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 
@@ -134,15 +133,15 @@ fun EmptyState(
     onSecondary: (() -> Unit)? = null,
     brand: Boolean = false,
 ) {
-    Box(modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            if (brand) BrandEmblem(large = true) else Box(Modifier.size(88.dp).clip(RoundedCornerShape(28.dp))
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 420.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (brand) BrandEmblem(large = true) else Box(Modifier.size(48.dp).clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.secondary)
+                Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.secondary)
             }
-            Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-            Text(description, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (actionLabel != null && onAction != null) Button(onAction, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(actionLabel) }
+            Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text(description, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (actionLabel != null && onAction != null) Button(onAction, Modifier.heightIn(min = 48.dp), shape = MaterialTheme.shapes.small) { Text(actionLabel) }
             if (secondaryLabel != null && onSecondary != null) TextButton(onSecondary) { Text(secondaryLabel) }
         }
     }
@@ -152,7 +151,7 @@ fun EmptyState(
 fun InfoBanner(title: String, body: String, warning: Boolean = false, action: String? = null, onAction: (() -> Unit)? = null) {
     val color = if (warning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
     val foreground = if (warning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
-    Surface(color = color, contentColor = foreground, shape = RoundedCornerShape(16.dp)) {
+    Surface(color = color, contentColor = foreground, shape = MaterialTheme.shapes.medium) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(if (warning) Icons.Outlined.ErrorOutline else Icons.Outlined.Info, null, Modifier.size(22.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -182,16 +181,16 @@ fun KeyValue(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun SettingsRow(icon: ImageVector, title: String, description: String? = null, onClick: () -> Unit, trailing: String? = null) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp),
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.medium,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.secondary)
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             trailing?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Icon(Icons.Outlined.ChevronRight, null)
+            Icon(Icons.Outlined.ChevronRight, null, Modifier.size(20.dp))
         }
     }
 }
@@ -215,10 +214,10 @@ fun TaskStatus(task: UiTask) {
         task.stage == TransferStage.COMPLETE -> MaterialTheme.colorScheme.secondary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (task.stage.needsAttention || task.stage == TransferStage.COMPLETE) Icon(
             if (task.stage == TransferStage.COMPLETE) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-            null, Modifier.size(15.dp), tint = color)
+            null, Modifier.size(16.dp), tint = color)
         Text(if (task.savedBeforeCancellation) "Saved before cancellation" else task.stage.label,
             style = MaterialTheme.typography.labelLarge, color = color)
     }
@@ -233,7 +232,7 @@ fun ProgressSummary(task: UiTask, reducedMotion: Boolean = false, compact: Boole
     }) {
         if (showProgress) {
             val track = MaterialTheme.colorScheme.surfaceContainerHighest
-            val bar = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+            val bar = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
             if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = bar, trackColor = track, gapSize = 0.dp, drawStopIndicator = {})
             else if (task.stage.isActive && !reducedMotion) LinearProgressIndicator(bar, trackColor = track, gapSize = 0.dp)
             else Box(bar.background(track))
@@ -244,9 +243,9 @@ fun ProgressSummary(task: UiTask, reducedMotion: Boolean = false, compact: Boole
             Text(buildString {
                 append(formatBytes(received))
                 total?.let { append(" / ${formatBytes(it)}") }
-            }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            }, style = MaterialTheme.typography.bodySmall, fontFamily = BmdFonts.Mono, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (task.stage == TransferStage.DOWNLOADING && task.bytesPerSecond != null && task.bytesPerSecond > 0) {
-                Text("${formatBytes(task.bytesPerSecond)}/s", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${formatBytes(task.bytesPerSecond)}/s", style = MaterialTheme.typography.bodySmall, fontFamily = BmdFonts.Mono, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (fraction != null) Text("${(fraction * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!compact && task.stage == TransferStage.DOWNLOADING) formatDuration(task.secondsRemaining)?.let {
@@ -259,15 +258,16 @@ fun ProgressSummary(task: UiTask, reducedMotion: Boolean = false, compact: Boole
 @Composable
 fun TransferRow(task: UiTask, selected: Boolean, selecting: Boolean, reducedMotion: Boolean, onClick: () -> Unit, onSelect: () -> Unit, onAction: (TaskOperation) -> Unit) {
     Surface(Modifier.fillMaxWidth().combinedClickable(onClick = if (selecting) onSelect else onClick, onLongClick = onSelect),
-        shape = RoundedCornerShape(16.dp), color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.medium, color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selecting) Checkbox(selected, onCheckedChange = { onSelect() }, modifier = Modifier.semantics { contentDescription = "Select ${task.name}" })
                 else FileTypeIcon(task.mimeType)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(task.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(task.origin, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TaskStatus(task)
                 }
                 if (!selecting && TaskOperation.PAUSE in task.permittedActions) IconButton({ onAction(TaskOperation.PAUSE) }) {
                     Icon(Icons.Outlined.Pause, stringResource(R.string.content_pause_file, task.name, task.progressDescription()))
@@ -275,7 +275,6 @@ fun TransferRow(task: UiTask, selected: Boolean, selecting: Boolean, reducedMoti
                     Icon(Icons.Outlined.PlayArrow, stringResource(R.string.content_resume_file, task.name))
                 }
             }
-            TaskStatus(task)
             ProgressSummary(task, reducedMotion, compact = true)
         }
     }
@@ -290,8 +289,8 @@ fun FileTypeIcon(mimeType: String?, modifier: Modifier = Modifier) {
         mimeType?.contains("zip") == true || mimeType?.contains("compressed") == true -> Icons.Outlined.Archive
         else -> Icons.AutoMirrored.Outlined.InsertDriveFile
     }
-    Box(modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
+    Box(modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -299,9 +298,9 @@ fun FileTypeIcon(mimeType: String?, modifier: Modifier = Modifier) {
 @Composable
 fun FileRow(file: UiFile, selected: Boolean = false, selecting: Boolean = false, onClick: () -> Unit, onSelect: () -> Unit) {
     Surface(Modifier.fillMaxWidth().combinedClickable(onClick = if (selecting) onSelect else onClick, onLongClick = onSelect),
-        shape = RoundedCornerShape(16.dp), color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.medium, color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (selecting) Checkbox(selected, onCheckedChange = { onSelect() }, modifier = Modifier.semantics { contentDescription = "Select ${file.name}" })
             else FileTypeIcon(file.mimeType)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

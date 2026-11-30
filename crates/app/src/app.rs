@@ -9762,10 +9762,6 @@ impl App {
                 any_complete,
                 Cmd::DeleteCompleted,
             ),
-            // i18n: plural noun: opens the Options window (settings)
-            (Icon::Options, "Options", true, Cmd::Options),
-            // i18n: noun: the tool that starts and stops queues on time
-            (Icon::Scheduler, "Scheduler", true, Cmd::Scheduler),
             (
                 Icon::StartQueue,
                 "Start Queue",
@@ -9779,6 +9775,10 @@ impl App {
                 self.queues.first().is_some_and(|q| q.running),
                 Cmd::StopQueue(0),
             ),
+            // i18n: noun: the tool that starts and stops queues on time
+            (Icon::Scheduler, "Scheduler", true, Cmd::Scheduler),
+            // i18n: plural noun: opens the Options window (settings)
+            (Icon::Options, "Options", true, Cmd::Options),
         ];
         let tb: Vec<(Icon, &str, bool)> = buttons.iter().map(|(i, l, e, _)| (*i, *l, *e)).collect();
         let tb_keys = (self.toolbar_keys && free).then_some(self.toolbar_at);
@@ -9920,9 +9920,9 @@ impl App {
         let pane_top = o.y + chrome::MENU_H + chrome::pane_top();
         let mut table_top = pane_top;
         if crate::theme::emerald_workspace() {
-            table_top += 42.0;
+            table_top += 52.0;
             let mut font = winui::tahoma_title();
-            font.size = crate::theme::font_size(23.0);
+            font.size = crate::theme::font_size(25.0);
             let p = ui.painter();
             // The heading sits on the list's own surface, one panel from the title to the last
             // row (the canvas shows only around it).
@@ -9932,9 +9932,9 @@ impl App {
             ));
             p.rect_filled(head, 0.0, crate::theme::colors().list);
             let title = crate::i18n::t("Downloads");
-            let x = o.x + list_left + 13.0;
+            let x = o.x + list_left + 12.0;
             let shown = winui::ellipsize(p, &font, title, o.x + w - 14.0 - x);
-            let drawn = winui::text_font(p, font, x, pane_top + 30.0, &shown, winui::TEXT());
+            let drawn = winui::text_font(p, font, x, pane_top + 34.0, &shown, winui::TEXT());
             if shown != title {
                 winui::full_on_hover(ui, drawn, "downloads-heading", title);
             }

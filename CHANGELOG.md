@@ -5,6 +5,13 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
+### Changed
+
+- **Desktop:** The Downloads workspace has grouped toolbar commands, a larger heading, more room for filenames, and clearer transfer progress. Dialogs use a sharper, more consistent control shape.
+- **Android:** Add link stays in the same place in Transfers and Files. Transfer rows bring the filename, source and status together, and the link review action sits next to its form. Settings, file rows and dialogs share a revised type and spacing scale.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added

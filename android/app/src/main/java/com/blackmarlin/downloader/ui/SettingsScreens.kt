@@ -59,11 +59,12 @@ fun SettingsScreen(state: BmdAppState, model: BmdViewModel) {
                 BrandEmblem()
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Black Marlin", style = MaterialTheme.typography.titleLarge)
-                    Text("Your downloads. Your device.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (state.versionName.isNotBlank()) Text("Version ${state.versionName}",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-        SectionTitle("Make it work for you")
+        SectionTitle("Preferences")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsRow(Icons.Outlined.Wifi, "Network and performance", if (state.settings.defaultNetwork == NetworkPolicy.UNMETERED) "Unmetered by default" else "Any network by default", { model.navigate(BmdScreen.NETWORK) })
             SettingsRow(Icons.Outlined.Storage, "Storage and cleanup", state.settings.defaultDestination.displayName, { model.navigate(BmdScreen.STORAGE) })
@@ -77,12 +78,13 @@ fun SettingsScreen(state: BmdAppState, model: BmdViewModel) {
                 SettingsRow(Icons.Outlined.Key, credential.origin, if (credential.kind == CredentialKind.BASIC) "Remembered HTTP Basic credential" else "Remembered Bearer credential",
                     { model.openCredentials(credential.origin, fromSettings = true) })
             }
-            OutlinedButton({ model.openCredentials(fromSettings = true) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Manage source credential") }
+            OutlinedButton({ model.openCredentials(fromSettings = true) }, Modifier.heightIn(min = 48.dp),
+                shape = MaterialTheme.shapes.small) { Text("Manage source credential") }
         }
-        SectionTitle("More about Black Marlin")
+        SectionTitle("Support")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsRow(Icons.Outlined.HelpOutline, "Help and diagnostics", "Supported links, recovery and a local report", { model.navigate(BmdScreen.HELP) })
-            SettingsRow(Icons.Outlined.Info, "About, privacy and licenses", state.versionName.takeIf { it.isNotBlank() }?.let { "Version $it" }, { model.navigate(BmdScreen.ABOUT) })
+            SettingsRow(Icons.Outlined.Info, "About, privacy and licenses", onClick = { model.navigate(BmdScreen.ABOUT) })
         }
     }
 }

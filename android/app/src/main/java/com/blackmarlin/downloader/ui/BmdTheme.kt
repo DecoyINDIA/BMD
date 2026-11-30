@@ -1,7 +1,9 @@
 package com.blackmarlin.downloader.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -10,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blackmarlin.downloader.R
 
@@ -69,31 +72,39 @@ private val BmdTypography = BaselineTypography.copy(
     displayMedium = BaselineTypography.displayMedium.copy(fontFamily = BmdFonts.Display),
     displaySmall = BaselineTypography.displaySmall.copy(fontFamily = BmdFonts.Display),
     headlineLarge = BaselineTypography.headlineLarge.copy(
-        fontFamily = BmdFonts.Display, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
+        fontFamily = BmdFonts.Display, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold,
     ),
     headlineMedium = BaselineTypography.headlineMedium.copy(
-        fontFamily = BmdFonts.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold,
+        fontFamily = BmdFonts.Display, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold,
     ),
     headlineSmall = BaselineTypography.headlineSmall.copy(fontFamily = BmdFonts.Display),
     titleLarge = BaselineTypography.titleLarge.copy(
-        fontFamily = BmdFonts.Display, fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
+        fontFamily = BmdFonts.Display, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold,
     ),
     titleMedium = BaselineTypography.titleMedium.copy(
-        fontFamily = BmdFonts.Display, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        fontFamily = BmdFonts.Display, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold,
     ),
     titleSmall = BaselineTypography.titleSmall.copy(fontFamily = BmdFonts.Display),
     bodyLarge = BaselineTypography.bodyLarge.copy(
         fontFamily = BmdFonts.Sans, fontSize = 16.sp, lineHeight = 24.sp,
     ),
     bodyMedium = BaselineTypography.bodyMedium.copy(
-        fontFamily = BmdFonts.Sans, fontSize = 14.sp, lineHeight = 21.sp,
+        fontFamily = BmdFonts.Sans, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.sp,
     ),
-    bodySmall = BaselineTypography.bodySmall.copy(fontFamily = BmdFonts.Sans),
+    bodySmall = BaselineTypography.bodySmall.copy(fontFamily = BmdFonts.Sans, fontSize = 13.sp, lineHeight = 18.sp),
     labelLarge = BaselineTypography.labelLarge.copy(
-        fontFamily = BmdFonts.Sans, fontWeight = FontWeight.SemiBold,
+        fontFamily = BmdFonts.Sans, fontSize = 14.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold,
     ),
     labelMedium = BaselineTypography.labelMedium.copy(fontFamily = BmdFonts.Sans),
     labelSmall = BaselineTypography.labelSmall.copy(fontFamily = BmdFonts.Sans),
+)
+
+private val BmdShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 @Composable
@@ -102,6 +113,7 @@ fun BmdTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit
     MaterialTheme(
         colorScheme = if (dark) DarkColors else LightColors,
         typography = BmdTypography,
+        shapes = BmdShapes,
         content = content,
     )
 }

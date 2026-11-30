@@ -71,7 +71,7 @@ fun FilesScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
     val groups = if (session.fileSort == FileSort.NEWEST || session.fileSort == FileSort.OLDEST)
         files.groupBy { if (it.savedAt > 0) DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it.savedAt)) else "Saved files" }
         else linkedMapOf("${files.size} ${if (files.size == 1) "file" else "files"}" to files)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item("files_header") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Saved and ready", style = MaterialTheme.typography.headlineMedium)

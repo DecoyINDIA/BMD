@@ -12,23 +12,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.blackmarlin.downloader.R
@@ -100,7 +102,7 @@ fun BmdApp(model: BmdViewModel, onPlatformEffect: (BmdEffect) -> Unit) {
                 val selectedTab = selectedNavigationTab(session.route)
                 Row(Modifier.fillMaxSize()) {
                     if (wide) NavigationRail(containerColor = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxHeight()) {
-                        BrandEmblem(Modifier.padding(vertical = 20.dp))
+                        BrandEmblem(Modifier.padding(vertical = 16.dp))
                         navigationItems.forEach { item ->
                             NavigationRailItem(selectedTab == item.screen, { model.selectTab(item.screen) },
                                 icon = { Icon(item.icon, null) }, label = { Text(stringResource(item.label)) }, alwaysShowLabel = true)
@@ -110,43 +112,49 @@ fun BmdApp(model: BmdViewModel, onPlatformEffect: (BmdEffect) -> Unit) {
                         modifier = Modifier.weight(1f),
                         containerColor = MaterialTheme.colorScheme.background,
                         topBar = {
-                            TopAppBar(
-                                title = { Text(if (selection) pluralStringResource(R.plurals.items_selected, session.selectedIds.size, session.selectedIds.size)
-                                    else stringResource(screen.titleResource())) },
-                                navigationIcon = {
-                                    if (selection) IconButton(model::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.action_close)) }
-                                    else if (screen !in rootScreens) IconButton({ model.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) }
-                                },
-                                actions = {
-                                    if (selection) TextButton({
-                                        model.selectAll(if (session.selectionKind == SelectionKind.FILES) visibleFiles(state, session).map { it.id }.toSet()
-                                            else visibleTransfers(state, session).map { it.id }.toSet())
-                                    }) { Text(stringResource(R.string.action_select_all)) }
-                                    else if (screen == BmdScreen.TRANSFERS || screen == BmdScreen.FILES) {
-                                        IconButton({ model.navigate(BmdScreen.SEARCH) }) { Icon(Icons.Outlined.Search, stringResource(R.string.title_search)) }
-                                        if ((screen == BmdScreen.TRANSFERS && state.tasks.isNotEmpty()) || (screen == BmdScreen.FILES && state.files.isNotEmpty())) {
-                                            IconButton({ model.beginSelection(if (screen == BmdScreen.FILES) SelectionKind.FILES else SelectionKind.TRANSFERS) }) {
-                                                Icon(Icons.Outlined.Checklist, stringResource(R.string.action_select))
+                            Column {
+                                TopAppBar(
+                                    title = { Text(if (selection) pluralStringResource(R.plurals.items_selected, session.selectedIds.size, session.selectedIds.size)
+                                        else stringResource(screen.titleResource()), style = MaterialTheme.typography.titleLarge,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    navigationIcon = {
+                                        if (selection) IconButton(model::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.action_close)) }
+                                        else if (screen !in rootScreens) IconButton({ model.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) }
+                                    },
+                                    actions = {
+                                        if (selection) TextButton({
+                                            model.selectAll(if (session.selectionKind == SelectionKind.FILES) visibleFiles(state, session).map { it.id }.toSet()
+                                                else visibleTransfers(state, session).map { it.id }.toSet())
+                                        }) { Text(stringResource(R.string.action_select_all)) }
+                                        else if (screen == BmdScreen.TRANSFERS || screen == BmdScreen.FILES) {
+                                            IconButton({ model.navigate(BmdScreen.SEARCH) }) { Icon(Icons.Outlined.Search, stringResource(R.string.title_search)) }
+                                            if ((screen == BmdScreen.TRANSFERS && state.tasks.isNotEmpty()) || (screen == BmdScreen.FILES && state.files.isNotEmpty())) {
+                                                IconButton({ model.beginSelection(if (screen == BmdScreen.FILES) SelectionKind.FILES else SelectionKind.TRANSFERS) }) {
+                                                    Icon(Icons.Outlined.Checklist, stringResource(R.string.action_select))
+                                                }
                                             }
                                         }
+                                    },
+                                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                                )
+                                if (!selection && (screen == BmdScreen.TRANSFERS || screen == BmdScreen.FILES) && !state.loading) {
+                                    Button(model::addLink,
+                                        Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp).heightIn(min = 48.dp),
+                                        shape = MaterialTheme.shapes.small) {
+                                        Icon(Icons.Outlined.Link, null, Modifier.size(20.dp))
+                                        Text(stringResource(R.string.action_add_link), Modifier.padding(start = 8.dp))
                                     }
-                                },
-                                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                            )
+                                }
+                                HorizontalDivider()
+                            }
                         },
                         bottomBar = {
                             if (selection) SelectionActions(state, session, model)
                             else if (!wide && screen in rootScreens) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 navigationItems.forEach { item ->
                                     NavigationBarItem(selectedTab == item.screen, { model.selectTab(item.screen) },
-                                        icon = { Icon(item.icon, null) }, label = { Text(stringResource(item.label)) })
+                                        icon = { Icon(item.icon, null, Modifier.size(20.dp)) }, label = { Text(stringResource(item.label)) })
                                 }
-                            }
-                        },
-                        floatingActionButton = {
-                            if (!selection && screen in setOf(BmdScreen.TRANSFERS, BmdScreen.FILES) && (state.tasks.isNotEmpty() || state.files.isNotEmpty())) {
-                                ExtendedFloatingActionButton(onClick = model::addLink, icon = { Icon(Icons.Outlined.Add, null) },
-                                    text = { Text(stringResource(R.string.action_add_link)) })
                             }
                         },
                         snackbarHost = { SnackbarHost(snackbar) },

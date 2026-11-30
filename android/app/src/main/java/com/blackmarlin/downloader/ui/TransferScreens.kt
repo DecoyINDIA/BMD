@@ -34,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.blackmarlin.downloader.R
@@ -50,23 +49,18 @@ fun visibleTransfers(state: BmdAppState, session: BmdSession): List<UiTask> = st
 @Composable
 fun TransfersScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
     if (state.tasks.isEmpty()) {
-        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopStart) {
             EmptyState(Icons.Outlined.Download, stringResource(R.string.empty_transfers_title), stringResource(R.string.empty_transfers_body),
-                actionLabel = stringResource(R.string.action_add_link), onAction = model::addLink,
-                secondaryLabel = stringResource(R.string.action_how_it_works), onSecondary = { model.navigate(BmdScreen.HELP) }, brand = true)
+                secondaryLabel = stringResource(R.string.action_how_it_works), onSecondary = { model.navigate(BmdScreen.HELP) })
         }
         return
     }
     val tasks = visibleTransfers(state, session)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item("summary") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val active = state.tasks.count { it.stage.isActive }
                 val attention = state.tasks.count { it.stage.needsAttention }
-                Text(if (active > 0) pluralStringResource(R.plurals.active_transfers, active, active) else "Everything at your pace",
-                    style = MaterialTheme.typography.headlineMedium)
-                Text(if (attention > 0) "$attention ${if (attention == 1) "transfer needs" else "transfers need"} your attention" else "Your downloads, from start to saved.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 state.admissionNotice?.let { InfoBanner("Resume when you are ready", it) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(session.transferFilter == TransferFilter.ALL, { model.setTransferFilter(TransferFilter.ALL) }, label = { Text("All (${state.tasks.size})") })
