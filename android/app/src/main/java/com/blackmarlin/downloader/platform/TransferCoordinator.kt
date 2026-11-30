@@ -12,9 +12,11 @@ import androidx.room.withTransaction
 import com.blackmarlin.downloader.BmdGraph
 import com.blackmarlin.downloader.bridge.NativeFailure
 import com.blackmarlin.downloader.bridge.NativeSnapshot
+import com.blackmarlin.downloader.data.InstagramReel
 import com.blackmarlin.downloader.data.TaskEntity
 import com.blackmarlin.downloader.domain.DownloadPolicy
 import com.blackmarlin.downloader.domain.StorageBudget
+import com.blackmarlin.downloader.storage.ReelTransfer
 import com.blackmarlin.downloader.storage.deletePrivateTransferDirectory
 import com.blackmarlin.downloader.ui.NetworkPolicy
 import com.blackmarlin.downloader.ui.BmdUiException
@@ -110,7 +112,7 @@ class TransferCoordinator internal constructor(
                 val hostUsed = networkRuns.filter { DownloadPolicy.parse(it.task.sourceUrl, it.task.httpConsent).host == host }.sumOf { it.connections }
                 val globalFree = settings.globalSegmentLimit - networkRuns.sumOf { it.connections }
                 val hostFree = settings.perHostLimit - hostUsed
-                val count = minOf(if (metered) 1 else settings.segmentsPerTransfer, globalFree, hostFree)
+                val count = minOf(if (metered || isReel(task)) 1 else settings.segmentsPerTransfer, globalFree, hostFree)
                 if (networkRuns.size >= (if (metered) 1 else settings.maxActiveTransfers) || count < 1 ||
                     networkRuns.any { it.lease?.let { l -> networks.metered(l.network) } == true }) {
                     dao.update(task.copy(stage = "QUEUED", detail = "Waiting for a transfer slot.", updatedAt = System.currentTimeMillis()))
@@ -136,19 +138,23 @@ class TransferCoordinator internal constructor(
                 if (isForegroundStartNotAllowed(error)) throw ForegroundStartBlockedException(error)
                 throw error
             }
-            val request = networkRequest(run.task, run.lease!!, run.connections)
-            startUnderGate(run, request)
-            val end = poll(run)
+            val reelSize = if (isReel(run.task)) fetchReel(run) else null
+            val end = if (reelSize == null) {
+                val request = networkRequest(run.task, run.lease!!, run.connections)
+                startUnderGate(run, request)
+                poll(run)
+            } else null
             graph.gate.withLock {
                 val latest = owned(run) ?: return@withLock
                 when {
-                    end.phase == "network_complete" -> {
-                        dao.update(latest.copy(stage = "WAITING_VERIFY", totalBytes = end.totalBytes ?: latest.totalBytes,
-                            receivedBytes = end.receivedBytes, checkpointBytes = end.checkpointBytes, speed = 0,
+                    reelSize != null || end?.phase == "network_complete" -> {
+                        val bytes = reelSize ?: checkNotNull(end).receivedBytes
+                        dao.update(latest.copy(stage = "WAITING_VERIFY", totalBytes = reelSize ?: end?.totalBytes ?: latest.totalBytes,
+                            receivedBytes = bytes, checkpointBytes = reelSize ?: checkNotNull(end).checkpointBytes, speed = 0,
                             detail = "Download received. Preparing local verification.", updatedAt = System.currentTimeMillis()))
                         result = ExecutionOutcome(localReady = latest.userIntent == "RUN" && !latest.userResumeRequired)
                     }
-                    end.phase == "failed" -> failLocked(latest, end.errorCode ?: "TRANSFER_FAILED")
+                    end?.phase == "failed" -> failLocked(latest, end.errorCode ?: "TRANSFER_FAILED")
                     else -> settleStoppedLocked(latest, run)
                 }
             }
@@ -257,6 +263,38 @@ class TransferCoordinator internal constructor(
         !task.userResumeRequired && task.ownerSession == null && !DownloadPolicy.isFinal(task.stage) && !active.containsKey(task.id)
     private suspend fun owned(run: Run): TaskEntity? = dao.task(run.task.id)?.takeIf {
         it.runGeneration == run.task.runGeneration && it.ownerSession == graph.session
+    }
+
+    private fun isReel(task: TaskEntity) =
+        task.mimeType == "video/mp4" && InstagramReel.isVideoUrl(task.sourceUrl)
+
+    private suspend fun fetchReel(run: Run): Long = withContext(Dispatchers.IO) {
+        val lease = checkNotNull(run.lease)
+        var checkedAt = -1_000L
+        ReelTransfer.fetch(run.task, lease, graph.directory(run.task.id), check = { bytes, total ->
+            currentCoroutineContext().ensureActive()
+            if (!lease.valid.get()) {
+                run.stopReason = "NETWORK_CHANGED"
+                run.stop.set(true)
+            }
+            if (run.stop.get() || run.executorStopped()) throw NativeFailure("ADMISSION_CLOSED")
+            val now = SystemClock.elapsedRealtime()
+            val previousTotal = run.knownTotal.getAndSet(total ?: -1)
+            if (now - checkedAt >= 1000L || previousTotal != (total ?: -1)) {
+                checkedAt = now
+                if (!hasNetworkSpace()) throw NativeFailure("STORAGE_RESERVE")
+                graph.gate.withLock {
+                    val latest = owned(run) ?: throw NativeFailure("STALE_OWNER")
+                    if (latest.userIntent != "RUN" || latest.userResumeRequired) throw NativeFailure("ADMISSION_CLOSED")
+                    if (total != null) {
+                        val updated = latest.copy(stage = "DOWNLOADING", receivedBytes = bytes,
+                            totalBytes = total, updatedAt = System.currentTimeMillis())
+                        dao.update(updated)
+                        graph.notifications.update(updated, graph.preferences.state.value.privateNotifications)
+                    }
+                }
+            }
+        }, speedLimit = { graph.preferences.state.value.speedLimitBytesPerSecond })
     }
 
     private suspend fun networkRequest(task: TaskEntity, lease: NetworkLease, count: Int): JSONObject {
@@ -425,7 +463,7 @@ class TransferCoordinator internal constructor(
     private fun copiesOnPrivateVolume(task: TaskEntity) = task.destinationKind == "PUBLIC_DOWNLOADS" && Environment.isExternalStorageEmulated()
     private fun allocatedBytes(task: TaskEntity): Long {
         val directory = graph.directory(task.id)
-        return listOf("payload.bmd.part", "verified.payload").fold(0L) { total, name ->
+        return listOf("payload.bmd.part", "verified.payload", "reel-download.tmp").fold(0L) { total, name ->
             val bytes = runCatching { Math.multiplyExact(Os.stat(File(directory, name).absolutePath).st_blocks, 512L) }.getOrDefault(0)
             StorageBudget.sum(total, bytes)
         }

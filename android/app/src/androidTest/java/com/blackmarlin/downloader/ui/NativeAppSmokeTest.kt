@@ -250,6 +250,7 @@ class NativeAppSmokeTest {
         val task = graph.repository.state.value.tasks.first { it.id !in before }
         val id = task.id
         assertEquals(task.detail, TransferStage.COMPLETE, task.stage)
+        assertEquals("Expected one network run and one local save run", 2L, task.runGeneration)
         val saved = runBlocking { requireNotNull(graph.db.tasks().fileForTask(id)) }
         assertTrue(task.name.endsWith(".mp4"))
         val retriever = android.media.MediaMetadataRetriever()
@@ -257,6 +258,7 @@ class NativeAppSmokeTest {
             retriever.setDataSource(compose.activity, Uri.parse(saved.uri))
             assertEquals("yes", retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO))
             assertTrue("The saved file must decode a video frame", retriever.getFrameAtTime(0) != null)
+            assertEquals("yes", retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
         } finally {
             retriever.release()
             if (hasText("Later")) compose.onNodeWithText("Later", substring = false).performClick()

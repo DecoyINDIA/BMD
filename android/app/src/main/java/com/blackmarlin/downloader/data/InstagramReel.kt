@@ -33,7 +33,7 @@ internal object InstagramReel {
     private fun decodeString(value: String): String? =
         runCatching { JSONTokener(value).nextValue() as? String }.getOrNull()
 
-    private fun isVideoUrl(value: String): Boolean {
+    fun isVideoUrl(value: String): Boolean {
         val url = runCatching { URI(value) }.getOrNull() ?: return false
         val host = url.host?.lowercase() ?: return false
         return url.scheme == "https" && url.rawUserInfo == null && url.port in setOf(-1, 443) &&

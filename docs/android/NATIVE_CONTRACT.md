@@ -48,6 +48,10 @@ A request supports only complete HTTP/HTTPS URLs, with no URL username/password,
 
 The network handle must come from the admitted Android `Network`; Kotlin must check current capabilities and policy immediately before admission. One authenticated loopback SOCKS5h gateway per executor resolves every upstream name with `android_getaddrinfofornetwork` and binds every upstream socket before connect with `android_setsocknetwork`. It never falls back to the process/default route. Loopback is transport inside the app, not a substitute for binding external sockets. Relay secrets never leave Rust. Gateway overhead must be measured on devices.
 
+### Resolved Instagram Reel MP4s
+
+Android streams progressive MP4 links on the allowlisted Instagram CDN using the admitted Android Network and its default HTTPS certificate and hostname checks. Requests carry no source credentials and follow no redirects. The stream is length and MP4 header checked and kept in a private temporary file until the response is closed and the file is synced. Kotlin then writes the same version 1 completion proof that Rust's local verifier consumes. Native verification and Android publication still run before any file is available in Downloads. Interrupted Reel streams restart from byte zero.
+
 ### Local verification / recovery
 
 ```json

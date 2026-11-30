@@ -10,7 +10,7 @@ issue, where the details and the discussion are. Released changes are in
 
 ## Android
 
-- ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 use the existing Android transfer and save flow.
+- ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 stream through Android HTTPS and use the existing verification and save flow.
 
 ## Version 0.5.0
 
