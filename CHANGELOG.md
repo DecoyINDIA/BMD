@@ -5,6 +5,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-11-30
+
 ### Added
 
 - **Android:** Black Marlin appears in the top row of the system share sheet, so a link shared from another app reaches it in one tap.
