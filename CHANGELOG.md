@@ -5,6 +5,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-11-30
+
+### Changed
+
+- Removed app-imposed concurrent-download, connection, speed, and transfer-data limits on Android and desktop. Saved limits no longer restrict transfers.
+- Desktop queues can start all ready downloads, and the command line defaults to unrestricted connections.
+
+
 ## [1.2.2] - 2026-11-30
 
 ### Added

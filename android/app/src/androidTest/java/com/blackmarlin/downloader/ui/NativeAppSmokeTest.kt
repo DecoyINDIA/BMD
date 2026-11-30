@@ -142,7 +142,7 @@ class NativeAppSmokeTest {
             compose.waitUntil(15_000) { compose.onAllNodesWithText("Settings saved.", substring = true).fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Network and performance").performScrollTo().performClick()
-            compose.onNodeWithText("Concurrent downloads").assertExists()
+            compose.onNodeWithText("Download connections").assertExists()
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Help and diagnostics").performScrollTo().performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("screen-help").fetchSemanticsNodes().isNotEmpty() }

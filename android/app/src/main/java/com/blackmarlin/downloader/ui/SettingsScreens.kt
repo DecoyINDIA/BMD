@@ -12,14 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Wifi
@@ -91,36 +89,10 @@ fun SettingsScreen(state: BmdAppState, model: BmdViewModel) {
 
 @Composable
 fun NetworkScreen(state: BmdAppState, session: BmdSession, model: BmdViewModel) {
-    val settings = state.settings
-    var active by rememberSaveable(settings.maxActiveTransfers) { mutableStateOf(settings.maxActiveTransfers) }
-    var segments by rememberSaveable(settings.segmentsPerTransfer) { mutableStateOf(settings.segmentsPerTransfer) }
-    var global by rememberSaveable(settings.globalSegmentLimit) { mutableStateOf(settings.globalSegmentLimit) }
-    var perHost by rememberSaveable(settings.perHostLimit) { mutableStateOf(settings.perHostLimit) }
-    ScreenBody(Modifier.imePadding()) {
-        PageIntro("A sensible pace", "Balance download speed, data use and battery. These defaults apply to future requests or at a safe transfer boundary.")
+    ScreenBody {
+        PageIntro("Download connections", "Downloads can run concurrently without app-imposed connection, speed, or data limits.")
         ContentCard {
-            SectionTitle("Concurrent downloads")
-            NumberStepper("Active downloads", active, 1..2) { active = it }
-            NumberStepper("Connections per download", segments, 1..2) { segments = it }
-            NumberStepper("Total connection limit", global, 1..4) { global = it }
-            NumberStepper("Connections per source", perHost, 1..2) { perHost = it }
-            Text("The lowest applicable limit wins. Sources without usable range support use one connection.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Button({ model.updateSettings(settings.copy(maxActiveTransfers = active,
-            segmentsPerTransfer = segments, globalSegmentLimit = global, perHostLimit = perHost)) },
-            Modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = !session.busy) { Text("Save defaults") }
-        TextButton(model::resetNetworkSettings, Modifier.align(Alignment.CenterHorizontally), enabled = !session.busy) { Text("Reset network defaults") }
-    }
-}
-
-@Composable
-private fun NumberStepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            OutlinedButton({ onChange(value - 1) }, enabled = value > range.first, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Decrease $label" }) { Icon(Icons.Outlined.Remove, null) }
-            Text(value.toString(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { contentDescription = "$label, $value" })
-            OutlinedButton({ onChange(value + 1) }, enabled = value < range.last, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Increase $label" }) { Icon(Icons.Outlined.Add, null) }
+            Text("Connections are opened according to file size and source support. Some sources do not support splitting a download.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

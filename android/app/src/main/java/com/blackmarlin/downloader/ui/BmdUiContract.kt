@@ -96,12 +96,6 @@ data class UiFile(
 
 data class UiSettings(
     val defaultNetwork: NetworkPolicy = NetworkPolicy.ANY,
-    val maxActiveTransfers: Int = 2,
-    val segmentsPerTransfer: Int = 2,
-    val globalSegmentLimit: Int = 4,
-    val perHostLimit: Int = 2,
-    /** Zero means unlimited. */
-    val speedLimitBytesPerSecond: Long = 0,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val reducedMotion: Boolean = false,
     val privateNotifications: Boolean = true,

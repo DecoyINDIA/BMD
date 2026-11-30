@@ -1115,58 +1115,6 @@ impl TorrentSettings {
                     o.x + 456.0,
                     ("torrent-settings", 1),
                 );
-                // Seeding limits (#39): only while sharing is on; off by default.
-                let share = self.share;
-                winui::checkbox_until(
-                    ui,
-                    pos2(o.x + 32.0, o.y + 60.0),
-                    &mut self.stop_ratio_on,
-                    // i18n: Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
-                    "Stop sharing at a share ratio of",
-                    share,
-                    Some(326.0),
-                );
-                winui::edit_right(
-                    ui,
-                    r(o, 330.0, 57.0, 60.0, 22.0),
-                    &mut self.stop_ratio,
-                    share && self.stop_ratio_on,
-                );
-                self.stop_ratio
-                    .retain(|c| c.is_ascii_digit() || c == '.' || c == ',');
-                self.stop_ratio.truncate(6);
-                winui::checkbox_until(
-                    ui,
-                    pos2(o.x + 32.0, o.y + 84.0),
-                    &mut self.stop_min_on,
-                    // i18n: Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
-                    "Stop sharing after sharing for",
-                    share,
-                    Some(326.0),
-                );
-                winui::edit_right(
-                    ui,
-                    r(o, 330.0, 81.0, 60.0, 22.0),
-                    &mut self.stop_min,
-                    share && self.stop_min_on,
-                );
-                self.stop_min.retain(|c| c.is_ascii_digit());
-                self.stop_min.truncate(6);
-                winui::fit(
-                    ui,
-                    &p,
-                    o.x + 396.0,
-                    o.y + 96.0,
-                    // i18n: Torrent settings: the unit after the minutes box
-                    crate::i18n::t("minutes"),
-                    if share && self.stop_min_on {
-                        winui::TEXT()
-                    } else {
-                        winui::MUTED()
-                    },
-                    o.x + 462.0,
-                    ("torrent-settings", 8),
-                );
                 winui::checkbox(
                     ui,
                     pos2(o.x + 14.0, o.y + 108.0),
@@ -1330,37 +1278,6 @@ impl TorrentSettings {
                     // i18n: Torrent settings: stop listening when nothing needs the torrent engine
                     "Stop the torrent engine when no torrent is running",
                     true,
-                );
-                winui::checkbox_until(
-                    ui,
-                    pos2(o.x + 14.0, o.y + 364.0),
-                    &mut self.upload_on,
-                    // i18n: Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
-                    "Limit uploading for all torrents to",
-                    true,
-                    Some(326.0),
-                );
-                winui::edit_right(
-                    ui,
-                    r(o, 330.0, 361.0, 60.0, 22.0),
-                    &mut self.upload_kb,
-                    self.upload_on,
-                );
-                self.upload_kb.retain(|c| c.is_ascii_digit());
-                self.upload_kb.truncate(7);
-                winui::fit(
-                    ui,
-                    &p,
-                    o.x + 396.0,
-                    o.y + 376.0,
-                    crate::i18n::t("KBytes/sec"),
-                    if self.upload_on {
-                        winui::TEXT()
-                    } else {
-                        winui::MUTED()
-                    },
-                    o.x + 462.0,
-                    ("torrent-settings", 7),
                 );
                 winui::fit(
                     ui,

@@ -82,14 +82,13 @@ const PREEMPT_TTFB: u32 = 2;
 const PREEMPT_MIN: Duration = Duration::from_millis(20);
 /// The most connections a download offers to use (IDM's ceiling too).
 pub const MAX_CONNECTIONS: u32 = 32;
-/// The most connections once the user allows more than `MAX_CONNECTIONS` (issue #12); the
-/// engine never opens more, whatever it is given.
+/// Legacy threshold retained for compatibility with older settings and clients.
 pub const MAX_CONNECTIONS_UNLOCKED: u32 = 128;
 
 #[derive(Clone, Debug)]
 pub struct Options {
     /// Max simultaneous connections. IDM's default is 8 (notes/ENGINE.md §4). Read through
-    /// [`Options::connections`], which keeps it in `1..=MAX_CONNECTIONS_UNLOCKED`.
+    /// [`Options::connections`], which ensures it is at least one.
     pub max_connections: u32,
     /// Mobile admission policy: HTTP(S) only, exact-origin credentials, no site rewrites,
     /// no HTTPS downgrade, no synthesized Referer. Desktop defaults remain unchanged.
@@ -335,16 +334,17 @@ impl Options {
         self.automatic_agent || self.user_agent == crate::agent::IE11_USER_AGENT
     }
 
-    /// The connections this download may open: `max_connections` in
-    /// `1..=MAX_CONNECTIONS_UNLOCKED` (a hand-edited setting can hold anything).
+    /// The requested number of connections, at least one.
     pub fn connections(&self) -> u32 {
-        self.max_connections.clamp(1, MAX_CONNECTIONS_UNLOCKED)
+        self.max_connections.max(1)
     }
 
     /// Receive backlog budget, with at least two fixed-size batches per connection.
     pub fn buffer_budget(&self) -> u64 {
-        self.buffer_budget
-            .clamp(2 * BATCH as u64 * self.connections() as u64, HOLD_MAX)
+        self.buffer_budget.clamp(
+            (2 * BATCH as u64 * self.connections() as u64).min(HOLD_MAX),
+            HOLD_MAX,
+        )
     }
 
     /// `request_cap`, when it applies: some bytes, without a form's POST.
@@ -5780,7 +5780,15 @@ impl Drop for Writer<'_> {
 /// How much memory a connection may fill while the disk takes its writes (`HOLD_MAX`, shared
 /// by the connections this download may open), counted as `Writer::in_memory` counts it.
 fn hold_cap(ctx: &Ctx) -> u64 {
-    ctx.opts.buffer_budget() / u64::from(ctx.opts.connections().max(1))
+    (ctx.opts.buffer_budget()
+        / u64::from(
+            ctx.opts.connections().min(
+                u32::try_from(ctx.size.div_ceil(INITIAL_PIECE))
+                    .unwrap_or(u32::MAX)
+                    .max(1),
+            ),
+        ))
+    .max(2 * BATCH as u64)
 }
 
 /// The memory a connection's bytes not yet written take: `writing` batches on their way to the
@@ -6302,14 +6310,15 @@ mod tests {
     }
 
     #[test]
-    fn connections_stay_in_range() {
+    fn connections_have_no_upper_cap() {
         let with = |n| Options {
             max_connections: n,
             ..Options::default()
         };
         assert_eq!(with(0).connections(), 1);
         assert_eq!(with(100).connections(), 100);
-        assert_eq!(with(5000).connections(), MAX_CONNECTIONS_UNLOCKED);
+        assert_eq!(with(5000).connections(), 5000);
+        assert_eq!(with(u32::MAX).buffer_budget(), HOLD_MAX);
     }
 
     #[tokio::test]

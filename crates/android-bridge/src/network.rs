@@ -10,7 +10,7 @@ use std::{
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream},
-    sync::{Mutex, Semaphore},
+    sync::Mutex,
     task::{JoinHandle, JoinSet},
 };
 use tokio_util::sync::CancellationToken;
@@ -57,7 +57,6 @@ impl Gateway {
         let user = username.clone();
         let pass = password.clone();
         let runner = tokio::spawn(async move {
-            let slots = Arc::new(Semaphore::new(16));
             let mut tasks = JoinSet::new();
             let mut failed = false;
             loop {
@@ -70,10 +69,8 @@ impl Gateway {
                     accepted = listener.accept() => {
                         let (socket, peer) = match accepted { Ok(value) => value, Err(_) => { failed = true; child.cancel(); break; } };
                         if !peer.ip().is_loopback() { continue; }
-                        let Ok(permit) = slots.clone().try_acquire_owned() else { continue; };
                         let (u,p,token,admitted) = (user.clone(),pass.clone(),child.clone(),gate.clone());
                         tasks.spawn(async move {
-                            let _permit = permit;
                             // Connection-level refusal is normal; never return endpoint/error text.
                             let _ = relay(socket, network, &u, &p, &token, admitted).await;
                         });

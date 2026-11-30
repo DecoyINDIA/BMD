@@ -1,6 +1,5 @@
 package com.blackmarlin.downloader.storage
 
-import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -19,13 +18,12 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import javax.net.ssl.SSLException
-import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /** A complete Android HTTPS response hands off to the existing native verifier. */
 internal object ReelTransfer {
     suspend fun fetch(task: TaskEntity, lease: NetworkLease, directory: File,
-                      check: suspend (Long, Long?) -> Unit, speedLimit: () -> Long): Long {
+                      check: suspend (Long, Long?) -> Unit): Long {
         require(InstagramReel.isVideoUrl(task.sourceUrl))
         // Android can alias the trusted app root. The transfer directories themselves cannot be links.
         val root = directory.parentFile!!.parentFile!!.canonicalFile.toPath()
@@ -53,7 +51,7 @@ internal object ReelTransfer {
         Files.deleteIfExists(draft)
         Files.deleteIfExists(proofDraft)
         try {
-            val size = receive(task, lease, draft.toFile(), check, speedLimit)
+            val size = receive(task, lease, draft.toFile(), check)
             check(size, size)
             val checksum = task.expectedSha256?.let { JSONObject().put("algo", "Sha256").put("value", it) }
             val json = JSONObject()
@@ -87,7 +85,7 @@ internal object ReelTransfer {
     }
 
     private suspend fun receive(task: TaskEntity, lease: NetworkLease, draft: File,
-                                check: suspend (Long, Long?) -> Unit, speedLimit: () -> Long): Long {
+                                check: suspend (Long, Long?) -> Unit): Long {
         check(0, null)
         val connection = lease.network.openConnection(URI(task.sourceUrl).toURL(), Proxy.NO_PROXY) as HttpURLConnection
         try {
@@ -117,19 +115,11 @@ internal object ReelTransfer {
                     var bytes = 12L
                     while (bytes < expected) {
                         check(bytes, expected)
-                        val started = SystemClock.elapsedRealtime()
                         val count = input.read(buffer, 0, minOf(buffer.size.toLong(), expected - bytes).toInt())
                         if (count < 0) throw NativeFailure("TRANSFER_INTERRUPTED")
                         output.write(buffer, 0, count)
                         bytes += count
-                        val limit = speedLimit()
-                        if (limit > 0) {
-                            val until = started + (count * 1000L / limit)
-                            while (SystemClock.elapsedRealtime() < until) {
-                                check(bytes, expected)
-                                delay(minOf(100, (until - SystemClock.elapsedRealtime()).coerceAtLeast(0)))
-                            }
-                        }
+
                     }
                     if (input.read() != -1) throw NativeFailure("TRANSFER_INTERRUPTED")
                     output.fd.sync()

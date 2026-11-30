@@ -490,8 +490,6 @@ class BmdViewModel(
     fun forgetCredential(origin: String) { dismissDialog(); runCommand(BmdCommand.ForgetCredential(origin)) }
 
     fun updateSettings(settings: UiSettings) = runCommand(BmdCommand.UpdateSettings(settings))
-    fun resetNetworkSettings() = updateSettings(appState.value.settings.copy(defaultNetwork = NetworkPolicy.ANY,
-        maxActiveTransfers = 2, segmentsPerTransfer = 2, globalSegmentLimit = 4, perHostLimit = 2, speedLimitBytesPerSecond = 0))
     fun refreshSystemState() = runCommand(BmdCommand.RefreshSystemState, silent = true)
     fun requestNotifications() = showDialog(BmdDialog.Notifications)
     fun allowNotifications() { dismissDialog(); emit(BmdEffect.RequestNotificationPermission) }

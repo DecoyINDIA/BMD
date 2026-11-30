@@ -1006,7 +1006,7 @@ impl Run {
         keep_sharing: bool,
     ) -> Run {
         let state = Arc::new(Mutex::new(RunState::Starting));
-        let own = Arc::new(Mutex::new((limit, spec.upload_limit)));
+        let own = Arc::new(Mutex::new((limit, None)));
         let order = Arc::new(Mutex::new(spec.order()));
         let busy = host.busy.clone();
         let (out, host, spec2, own2) = (state.clone(), host.clone(), spec.clone(), own.clone());

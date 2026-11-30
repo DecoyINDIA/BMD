@@ -105,17 +105,7 @@ class TransferCoordinator internal constructor(
                 return@withContext null
             }
             try {
-                val settings = graph.preferences.state.value
-                val networkRuns = active.values.filter { !it.local }
-                val host = DownloadPolicy.parse(task.sourceUrl, task.httpConsent).host
-                val hostUsed = networkRuns.filter { DownloadPolicy.parse(it.task.sourceUrl, it.task.httpConsent).host == host }.sumOf { it.connections }
-                val globalFree = settings.globalSegmentLimit - networkRuns.sumOf { it.connections }
-                val hostFree = settings.perHostLimit - hostUsed
-                val count = minOf(if (isReel(task)) 1 else settings.segmentsPerTransfer, globalFree, hostFree)
-                if (networkRuns.size >= settings.maxActiveTransfers || count < 1) {
-                    dao.update(task.copy(stage = "QUEUED", detail = "Waiting for a transfer slot.", updatedAt = System.currentTimeMillis()))
-                    return@withContext null
-                }
+                val count = if (isReel(task)) 1 else Int.MAX_VALUE
                 val claimed = task.copy(runGeneration = Math.addExact(task.runGeneration, 1), ownerSession = graph.session,
                     stage = "CONNECTING", errorCode = null, detail = "Connecting to the source.", speed = 0, updatedAt = System.currentTimeMillis())
                 val claimedRun = Run(claimed, false, count, lease, executorStopped)
@@ -292,7 +282,7 @@ class TransferCoordinator internal constructor(
                     }
                 }
             }
-        }, speedLimit = { graph.preferences.state.value.speedLimitBytesPerSecond })
+        })
     }
 
     private suspend fun networkRequest(task: TaskEntity, lease: NetworkLease, count: Int): JSONObject {

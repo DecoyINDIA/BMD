@@ -85,6 +85,17 @@ async fn segmented_download_uses_many_connections() {
 }
 
 #[tokio::test]
+async fn unlimited_connection_request_completes() {
+    let s = server("").await;
+    let opts = Options {
+        max_connections: u32::MAX,
+        ..fast_opts()
+    };
+    let (_, size) = fetch(&s, "/gen/1M/a.bin?seed=1", 1, opts).await;
+    assert_eq!(size, 1 << 20);
+}
+
+#[tokio::test]
 async fn connections_skip_a_dead_address() {
     let s = server("").await;
     let port = s.url("/").parse::<url::Url>().unwrap().port().unwrap();

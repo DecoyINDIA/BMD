@@ -11,11 +11,7 @@ use bmd_engine::{
 };
 use futures::FutureExt;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
-use std::{
-    path::PathBuf,
-    sync::{Arc, atomic::Ordering},
-    time::Duration,
-};
+use std::{path::PathBuf, sync::Arc, time::Duration};
 use url::Url;
 
 pub fn parse_url(value: &str) -> Result<Url> {
@@ -124,7 +120,7 @@ pub fn validate_request(spec: &NetworkRequest, probe: bool) -> Result<()> {
             return Err(Fault::new("CREDENTIALS_INVALID"));
         }
     }
-    if spec.max_connections == 0 || spec.max_connections > 8 {
+    if spec.max_connections == 0 {
         return Err(Fault::new("CONNECTION_LIMIT_INVALID"));
     }
     if let Some(hash) = &spec.expected_sha256
@@ -269,7 +265,7 @@ async fn inner(
         read_timeout: Duration::from_secs(30),
         max_retries: 3,
         save_interval: Duration::from_secs(2),
-        speed_limit: spec.speed_limit_bytes_per_second,
+        speed_limit: None,
         ..Options::default()
     };
     opts.speak_as("BlackMarlin-Android/1.0".into());
@@ -338,7 +334,7 @@ async fn inner(
             result=&mut waiting=>break result,
             _=task.cancel.cancelled(),if !stop_sent=>{stop_sent=true;gateway.invalidate();monitor.cancel();},
             _=tick.tick()=>{
-                let rate=task.speed.load(Ordering::Relaxed);monitor.set_speed_limit((rate>0).then_some(rate));
+                monitor.set_speed_limit(None);
                 let snapshot=monitor.snapshot();
                 task.update(|s|{if !stop_sent{s.phase=match snapshot.state{State::Probing=>"probing",State::Stopping=>"stopping",_=>"downloading"};}s.received_bytes=snapshot.downloaded.min(i64::MAX as u64);s.total_bytes=snapshot.size.filter(|n|*n<=i64::MAX as u64);s.resumable=snapshot.resumable;});
                 checkpoint_tick+=1;
@@ -443,6 +439,14 @@ mod tests {
             max_connections: 4,
             speed_limit_bytes_per_second: None,
         }
+    }
+    #[test]
+    fn permits_connection_counts_above_the_old_limit() {
+        let mut r = request("https://example.org/file");
+        r.max_connections = i32::MAX as u32;
+        assert!(validate_request(&r, true).is_ok());
+        r.max_connections = 0;
+        assert!(validate_request(&r, true).is_err());
     }
     #[test]
     fn parsed_scheme_requires_consent_for_uppercase_http() {

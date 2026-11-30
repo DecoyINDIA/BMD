@@ -26,8 +26,6 @@ use tokio_util::sync::CancellationToken;
 
 const INPUT_LIMIT: usize = 32 * 1024;
 const OUTPUT_LIMIT: usize = 64 * 1024;
-const MAX_HANDLES: usize = 64;
-const MAX_ACTIVE: usize = 4;
 const MAX_INVALID_NETWORKS: usize = 4096;
 static BRIDGE: OnceLock<Arc<Bridge>> = OnceLock::new();
 static INIT_LOCK: Mutex<()> = Mutex::new(());
@@ -182,19 +180,8 @@ impl Bridge {
             .registry
             .lock()
             .map_err(|_| Fault::new("NATIVE_STATE"))?;
-        if r.handles.len() >= MAX_HANDLES {
-            return Err(Fault::new("HANDLE_LIMIT"));
-        }
         if r.claims.contains_key(id) {
             return Err(Fault::new("WRITER_ALREADY_OWNED"));
-        }
-        if r.handles
-            .values()
-            .filter(|t| !t.snapshot().writer_released)
-            .count()
-            >= MAX_ACTIVE
-        {
-            return Err(Fault::retry("EXECUTOR_LIMIT"));
         }
         if let Some(n) = network
             && (n.handle == 0 || n.generation == 0 || r.invalid_networks.contains(n))
@@ -353,7 +340,7 @@ fn initialize(root: PathBuf) -> Result<Value> {
         let bridge = Bridge::new(root)?;
         BRIDGE.set(bridge).map_err(|_| Fault::new("NATIVE_STATE"))?;
     }
-    Ok(json!({"initialized":true,"maxActiveTasks":MAX_ACTIVE,"apiVersion":1}))
+    Ok(json!({"initialized":true,"apiVersion":1}))
 }
 fn dispatch(text: &str) -> Result<Value> {
     if text.len() > INPUT_LIMIT {
@@ -409,6 +396,14 @@ mod tests {
         }
         assert!(validate_identity("safe-task_1", 1).is_ok());
         assert!(validate_identity("safe", 0).is_err());
+    }
+    #[test]
+    fn admits_more_than_the_previous_task_and_handle_limits() {
+        let dir = tempfile::tempdir().unwrap();
+        let bridge = Bridge::new(dir.path().into()).unwrap();
+        for n in 0..100 {
+            assert!(bridge.admit(&format!("task-{n}"), 1, None, None).is_ok());
+        }
     }
     #[test]
     fn no_release_before_ack_and_no_two_generations() {

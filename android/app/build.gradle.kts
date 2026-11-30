@@ -23,8 +23,8 @@ android {
         applicationId = "com.blackmarlin.downloader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.2.2"
+        versionCode = 8
+        versionName = "1.2.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "ENGINE_REVISION", "\"${nativeRevision.get()}\"")
         ndk { abiFilters += setOf("arm64-v8a", "x86_64") }

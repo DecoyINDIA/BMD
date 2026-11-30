@@ -557,7 +557,7 @@ impl Scheduler {
     /// list. True when Delete is pressed on it.
     fn tree(&mut self, ui: &mut Ui, icons: &mut ShellIcons, rc: Rect) -> bool {
         let queues = &self.queues;
-        let n = queues.len() + 1;
+        let n = queues.len();
         self.tree_rows.selected = Some(self.selected);
         // Named for screen readers (#102), as the tree's caption reads.
         self.tree_rows.name = crate::i18n::t("Queues");
@@ -975,33 +975,12 @@ impl Scheduler {
 
     fn files_page(&mut self, ui: &mut Ui, o: Pos2, icons: &mut ShellIcons, items: &[Item]) {
         let p = ui.painter().clone();
-        let boxes = winui::sentence(
-            ui,
+        text(
             &p,
-            // i18n: {files} is a number box (with up/down arrows), drawn where it stands in the translation
-            crate::i18n::t("Download {files} files at the same time"),
-            &[winui::SentenceLine {
-                lead: winui::Lead::Left(o.x + 242.0),
-                lead_baseline: o.y + 66.0,
-                boxes: o + vec2(297.0, 53.0),
-                gap: 5.0,
-                baseline: o.y + 66.0,
-            }],
-            &[("files", vec2(39.0, 23.0))],
-            |p, x, baseline, s| {
-                text(p, x, baseline, s, LIGHT_TEXT());
-            },
-        );
-        let f = &mut self.forms[self.selected];
-        // A spin box: the number and its arrows, one control.
-        winui::spin_box(
-            ui,
-            boxes[0],
-            &mut f.files_at_once,
-            1,
-            99,
-            true,
-            "files-at-once",
+            o.x + 242.0,
+            o.y + 66.0,
+            crate::i18n::t("All queued downloads can run at the same time"),
+            LIGHT_TEXT(),
         );
 
         // The queue's files: File Name, Size, Status, Time left.

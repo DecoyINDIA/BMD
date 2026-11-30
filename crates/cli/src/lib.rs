@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use anyhow::Context;
-use bmd_engine::download::{ConnStatus, MAX_CONNECTIONS_UNLOCKED, State};
+use bmd_engine::download::{ConnStatus, State};
 use bmd_engine::{Destination, Download, Options, Proxy, Request};
 use clap::{Parser, Subcommand};
 use reqwest::header::{COOKIE, HeaderMap, HeaderName, HeaderValue, REFERER, USER_AGENT};
@@ -41,9 +41,9 @@ enum Cmd {
         /// Folder to save into (name from the server), or a file path ending in a name.
         #[arg(short, long, default_value = ".")]
         output: PathBuf,
-        /// Maximum connections (1 to 128).
-        #[arg(short, long, default_value_t = Options::default().max_connections,
-              value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
+        /// Maximum connections (default: unrestricted).
+        #[arg(short, long, default_value_t = u32::MAX,
+              value_parser = clap::value_parser!(u32).range(1..))]
         connections: u32,
         /// Extra request header, e.g. "Referer: https://example.com/" (repeatable).
         #[arg(short = 'H', long = "header")]
@@ -162,10 +162,10 @@ enum Cmd {
         /// Put the subtitles into the video file instead of beside it (needs ffmpeg; MP4/MKV).
         #[arg(long)]
         embed_subs: bool,
-        /// Connections per stream (1 to 128), as `get`'s: BMD's engine downloads the streams
+        /// Connections per stream, as `get`'s: BMD's engine downloads the streams
         /// yt-dlp finds (#769), one in pieces (HLS, DASH) this many pieces at once.
-        #[arg(short, long, default_value_t = Options::default().max_connections,
-              value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
+        #[arg(short, long, default_value_t = u32::MAX,
+              value_parser = clap::value_parser!(u32).range(1..))]
         connections: u32,
         /// The network adapter the downloads go through (#35), as `get --adapter`: the
         /// engine's connections, and yt-dlp's (and the ffmpeg it starts).
@@ -194,9 +194,9 @@ enum Cmd {
         /// Folder to save into: a folder named after the list is made there.
         #[arg(short, long, default_value = ".")]
         output: PathBuf,
-        /// Connections per stream (1 to 128), as for `video-get`.
-        #[arg(short, long, default_value_t = Options::default().max_connections,
-              value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
+        /// Connections per stream, as for `video-get`.
+        #[arg(short, long, default_value_t = u32::MAX,
+              value_parser = clap::value_parser!(u32).range(1..))]
         connections: u32,
         /// The first entry (from 1).
         #[arg(long, default_value_t = 1)]
@@ -331,9 +331,9 @@ enum Cmd {
     Resume {
         /// The `<file>.bmd.json` next to the unfinished download.
         state: PathBuf,
-        /// Maximum connections (1 to 128).
-        #[arg(short, long, default_value_t = Options::default().max_connections,
-              value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
+        /// Maximum connections (default: unrestricted).
+        #[arg(short, long, default_value_t = u32::MAX,
+              value_parser = clap::value_parser!(u32).range(1..))]
         connections: u32,
         /// Extra request header, e.g. "Cookie: id=1" (repeatable).
         #[arg(short = 'H', long = "header")]

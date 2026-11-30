@@ -471,7 +471,6 @@ impl Native {
         let limiter_off = CheckMenuItem::new(crate::i18n::t(off_label), true, !limiter, None);
         limiter_menu.append(&limiter_on).ok();
         limiter_menu.append(&limiter_off).ok();
-        menu.append(&limiter_menu).ok();
         // i18n: noun: opens the Scheduler (the tool that starts queues on time)
         add(&menu, mark("Scheduler"), TrayCmd::Scheduler);
         let start_queue = add(
@@ -486,8 +485,6 @@ impl Native {
         // i18n: verb: quit the app
         add(&menu, mark("Exit"), TrayCmd::Exit);
         drop(add);
-        items.push((limiter_on.id().clone(), TrayCmd::LimiterOn));
-        items.push((limiter_off.id().clone(), TrayCmd::LimiterOff));
 
         // Windows: the size the taskbar draws the icon at, and the taskbar, drawn again for another
         // by the watcher (`WindowsShell::fit`).

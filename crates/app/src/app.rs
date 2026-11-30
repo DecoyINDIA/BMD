@@ -1854,9 +1854,10 @@ impl App {
         let zoom = crate::scale::startup(loaded.settings.interface_size);
         let mut settings = loaded.settings;
         settings.theme = crate::theme::settled_id(&settings.theme).to_owned();
-        if settings.limiter_on_startup {
-            settings.speed_limit_on = true;
-        }
+        settings.speed_limit_on = false;
+        settings.global_limit_on = false;
+        settings.limits_on = false;
+        settings.torrent_upload_on = false;
         // The language (D-019): the installer's wizard says which on its first start (it always
         // leaves the value; take it so an upgrade's can't override a later choice); a portable
         // copy writes nothing to the registry. With neither, the first start asks.
@@ -2995,7 +2996,7 @@ impl App {
                 stopped = Some(why);
                 changed = true;
             }
-            let (hash, up) = (spec.hash.clone(), spec.upload_limit);
+            let (hash, up) = (spec.hash.clone(), None);
             let stop_after_recheck = !self.settings.torrent_keep_sharing
                 || crate::torrents::sharing_limit_reached(spec, st.done, limits).is_some();
             if i.live.is_none() {
@@ -3055,8 +3056,7 @@ impl App {
     fn torrent_tick(&mut self) {
         let cfg = crate::torrents::state_dir().and_then(|d| self.settings.torrent_config(d));
         self.torrent_host.set_config(cfg);
-        self.torrent_host
-            .set_upload(self.settings.torrent_upload_limit());
+        self.torrent_host.set_upload(None);
         self.torrent_outcomes();
         self.torrent_accounts();
         self.rss_tick();
@@ -3698,14 +3698,14 @@ impl App {
         let own = self.settings.own_user_agent();
         let given = context.user_agent.as_deref().or(own);
         let opts = Options {
-            max_connections: self.settings.connections_for(url),
+            max_connections: u32::MAX,
             proxy: self.settings.proxy_for(context),
             dns: self.settings.dns(),
             route: self.route.clone(),
             // Through a debrid account when one takes this host (#44).
             unlocker: self.debrid_route().unlocker(url, direct),
             global: Some(self.global.clone()),
-            host_limits: Some(self.host_limits.clone()),
+            host_limits: None,
             ignore_mtime: self.settings.ignore_mtime,
             server_time: self.settings.set_creation_date,
             ftp_passive: self.settings.ftp_passive,
@@ -3944,21 +3944,6 @@ impl App {
         if item.live.is_some() || (item.status == Status::Complete && item.gallery.is_none()) {
             return;
         }
-        // The download limit is reached: it starts when the window has room again (a video or a
-        // gallery too, #708: their bytes count toward it).
-        if self.settings.limits_on && self.quota.blocked {
-            if !self.quota.held.contains(&id) {
-                self.quota.held.push(id);
-            }
-            if let Some(item) = self.item(id) {
-                item.status = Status::Queued;
-                item.note(crate::i18n::t(
-                    "Waiting: the download limit is reached (Scheduler)",
-                ));
-            }
-            self.dirty = true;
-            return;
-        }
         // A video from a page: yt-dlp, not the engine.
         if self.item(id).is_some_and(|i| i.video.is_some()) {
             self.start_video(id, show);
@@ -3987,7 +3972,7 @@ impl App {
         if !fresh && !self.claim_place(id, show) {
             return;
         }
-        let Some((url, login, context, own_limit, checksum, direct)) = self.item(id).map(|i| {
+        let Some((url, login, context, _own_limit, checksum, direct)) = self.item(id).map(|i| {
             (
                 i.url.clone(),
                 i.login.clone(),
@@ -4016,7 +4001,7 @@ impl App {
         // Download File Info's open answer for it, if it has one (#28); used once.
         let kept = self.kept_answers.remove(&id);
         // The file's own remembered limit, else the Speed Limiter's.
-        opts.speed_limit = own_limit.or(self.settings.speed_limit());
+        opts.speed_limit = None;
         opts.checksum = checksum;
         let Some(item) = self.item(id) else { return };
         // The file at its place, chosen to be replaced (#1088): replaced as it completes, on a
@@ -4086,10 +4071,9 @@ impl App {
     /// torrent; one with a remembered limit of its own keeps it, as when it starts. Videos and
     /// galleries start again at their new limit (`reapply_helper_limits`).
     fn apply_speed_limit(&mut self) {
-        let limit = self.settings.speed_limit();
         for i in &self.items {
             if let Some(l) = &i.live {
-                l.dl.set_speed_limit(i.own_limit.or(limit));
+                l.dl.set_speed_limit(None);
             }
         }
         self.reapply_helper_limits();
@@ -4100,16 +4084,8 @@ impl App {
     /// file; and the limit for all downloads together, when on. A change of these starts it
     /// again (`reapply_helper_limits`).
     fn helper_limits(&self, id: u64) -> (Option<u64>, Option<u64>) {
-        let own = self
-            .helper_own
-            .get(&id)
-            .copied()
-            .unwrap_or_else(|| self.items.iter().find(|i| i.id == id)?.own_limit);
-        let s = &self.settings;
-        (
-            own.or(s.speed_limit()),
-            s.global_limit_on.then(|| s.global_limit_kb.max(1) * 1024),
-        )
+        let _ = id;
+        (None, None)
     }
 
     /// The speed limit a video or a gallery (#708) starts with, bytes/s: the lower of its limit
@@ -4402,13 +4378,7 @@ impl App {
     /// Both sides' speeds are measured each frame: the torrents' as the torrent session's
     /// download limit, file downloads' as the global limiter they wait on.
     fn apply_global_limit(&mut self) {
-        let s = &self.settings;
-        #[cfg(windows)]
-        let active = crate::win32::idle_seconds() < 60;
-        #[cfg(not(windows))]
-        let active = true;
-        let rate = (s.global_limit_on && (!s.global_only_active || active))
-            .then(|| s.global_limit_kb.max(1) * 1024);
+        let rate: Option<u64> = None;
         self.global_cap = rate;
         let torrents = self.torrent_speed();
         let files = self.file_speed();
@@ -4429,7 +4399,7 @@ impl App {
         if moved {
             self.torrent_cap = (want, Instant::now());
         }
-        self.torrent_host.set_cap(self.torrent_cap.0);
+        self.torrent_host.set_cap(None);
         let for_files = rate.map(|cap| share(cap, torrents));
         if self.global.get() != for_files {
             self.global.set(for_files);
@@ -6168,8 +6138,7 @@ impl App {
 
     /// Start (or continue) a torrent through its debrid account (#44).
     fn start_remote(&mut self, id: u64, show: bool) {
-        let limit = self.settings.speed_limit();
-        let Some((url, spec, own)) = self
+        let Some((url, spec, _own)) = self
             .item(id)
             .and_then(|i| Some((i.url.clone(), i.remote.clone()?, i.own_limit)))
         else {
@@ -6180,7 +6149,7 @@ impl App {
         let mut net = self
             .request_parts(&url, None, &Default::default(), true)
             .opts;
-        net.speed_limit = own.or(limit);
+        net.speed_limit = None;
         let rt = self.rt.clone();
         let _guard = rt.enter();
         let job = bmd_debrid::torrents::RemoteTorrent::start(
@@ -6360,7 +6329,6 @@ impl App {
     fn start_torrent(&mut self, id: u64, show: bool) {
         let auto_share = self.settings.torrent_keep_sharing;
         let known = self.session_hashes();
-        let limit = self.settings.speed_limit();
         let (host, rt) = (self.torrent_host.clone(), self.rt.clone());
         let Some(item) = self.item(id) else { return };
         // An explicit Start on a completed download means seed it, even when automatic
@@ -6370,7 +6338,7 @@ impl App {
                 .size
                 .is_some_and(|size| size > 0 && item.downloaded >= size);
         // Its own remembered limit first, as a file download's (#39).
-        let limit = item.own_limit.or(limit);
+        let limit = None;
         let Some(spec) = item.torrent.clone() else {
             return;
         };
@@ -7505,61 +7473,6 @@ impl App {
         self.wake.keep_awake(why);
     }
 
-    /// Scheduler → Download limits: stop at the limit, go on when the window has room.
-    fn check_limits(&mut self, now: Instant) {
-        self.quota
-            .record(now, self.items.iter().map(|i| (i.id, i.downloaded)));
-        let s = &self.settings;
-        let limit = u64::from(s.limits_mb.max(1)) << 20;
-        let window = Duration::from_secs(u64::from(s.limits_hours.max(1)) * 3600);
-        let change = if s.limits_on {
-            self.quota.check(now, limit, window)
-        } else if self.quota.blocked {
-            self.quota.blocked = false;
-            Some(false)
-        } else {
-            None
-        };
-        match change {
-            Some(true) => {
-                let running: Vec<u64> = self
-                    .items
-                    .iter()
-                    .filter(|i| i.live.is_some())
-                    .map(|i| i.id)
-                    .collect();
-                for id in running {
-                    self.stop(id);
-                    self.quota.held.push(id);
-                }
-                for id in self.quota.held.clone() {
-                    if let Some(item) = self.item(id) {
-                        item.status = Status::Queued;
-                    }
-                }
-                if self.settings.limits_warn {
-                    let wait = self.quota.room_in(now, limit, window);
-                    self.limit_notice = Some(dialogs::LimitNotice::new(
-                        self.settings.limits_mb,
-                        self.settings.limits_hours,
-                        wait,
-                    ));
-                }
-                self.dirty = true;
-            }
-            Some(false) => {
-                for id in std::mem::take(&mut self.quota.held) {
-                    if let Some(item) = self.item(id) {
-                        item.status = Status::Stopped;
-                    }
-                    self.start(id, false);
-                }
-                self.dirty = true;
-            }
-            None => {}
-        }
-    }
-
     /// A queue ran out of work: its "when done" actions (Scheduler).
     fn queue_done(&mut self, q: usize) {
         self.sound(3);
@@ -7906,13 +7819,11 @@ impl App {
             }
             Cmd::ToggleColumn(i) => self.list.visible[i] = !self.list.visible[i],
             Cmd::LimiterOn | Cmd::LimiterOff => {
-                self.settings.speed_limit_on = cmd == Cmd::LimiterOn;
+                self.settings.speed_limit_on = false;
                 self.apply_speed_limit();
                 self.dirty = true;
             }
-            Cmd::LimiterSettings => {
-                self.speed_settings = Some(dialogs::SpeedSettings::new(&self.settings));
-            }
+            Cmd::LimiterSettings => {}
             Cmd::Find => {
                 if self.find.is_none() {
                     self.find = Some(crate::find::Find::new(self.last_find.as_ref()));
@@ -8159,7 +8070,7 @@ impl App {
             any_live |= i.live.is_some();
         }
         let now = Instant::now();
-        self.check_limits(now);
+
         if !finished.is_empty() {
             self.sound(0);
         }
@@ -8575,27 +8486,6 @@ impl App {
                 I("S&cheduler", Cmd::Scheduler, true, false),
                 Sub("Start &queue", true, self.queue_drop(true)),
                 Sub("S&top queue", true, self.queue_drop(false)),
-                Sep,
-                Sub(
-                    "Speed &Limiter",
-                    true,
-                    vec![
-                        I(
-                            "Turn o&n",
-                            Cmd::LimiterOn,
-                            true,
-                            self.settings.speed_limit_on,
-                        ),
-                        I(
-                            "Turn of&f",
-                            Cmd::LimiterOff,
-                            true,
-                            !self.settings.speed_limit_on,
-                        ),
-                        Sep,
-                        I("S&ettings...", Cmd::LimiterSettings, true, false),
-                    ],
-                ),
                 Sep,
                 I("&Options", Cmd::Options, true, false),
             ],
@@ -12176,7 +12066,7 @@ impl App {
                     let mut helper = false;
                     if let Some(item) = self.item(id) {
                         if let Some(l) = item.live.as_ref() {
-                            l.dl.set_speed_limit(limit);
+                            l.dl.set_speed_limit(None);
                             helper = l.dl.is_helper();
                         }
                         // Remembered, it applies again after a stop or a restart.
@@ -12189,15 +12079,15 @@ impl App {
                         self.reapply_helper_limits();
                     }
                 }
-                progress::Action::UploadLimit(limit) => {
+                progress::Action::UploadLimit(_limit) => {
                     if let Some(item) = self.item(id)
                         && let Some(spec) = item.torrent.as_mut()
                     {
                         // Kept with the torrent; a Run sets it now, a torrent sharing without
                         // one gets it at the next torrent_tick (torrent_accounts).
-                        spec.upload_limit = limit;
+                        spec.upload_limit = None;
                         if let Some(model::Job::Torrent(run)) = item.live.as_ref().map(|l| &l.dl) {
-                            run.set_upload_limit(limit);
+                            run.set_upload_limit(None);
                         }
                         self.dirty = true;
                     }
@@ -15139,8 +15029,7 @@ mod start_disk_tests {
         // Stopped while it waited: it doesn't start when the answer comes.
         app.stop(id);
         assert!(!app.video_places.waiting(id));
-        // Started again; the answer then starts it (held here by the download limit, so that no
-        // yt-dlp runs: the start went on).
+        // Started again; the answer then starts it, even with a previously saved quota.
         app.start(id, false);
         app.settings.limits_on = true;
         app.quota.blocked = true;
@@ -15152,7 +15041,7 @@ mod start_disk_tests {
         assert_eq!(item.dest, dir.path().join("Talk (1).mp4"));
         assert_eq!(item.file_name, "Talk (1).mp4");
         assert!(!item.number_at_start);
-        assert!(app.quota.held.contains(&id), "its start went on");
+        assert!(!app.quota.held.contains(&id), "the old quota did not hold its start");
     }
 
     /// Two videos of one name added together are looked at together: both may find the stem
@@ -15373,7 +15262,7 @@ mod start_disk_tests {
             get(&app, 3).live.is_some(),
             "no other row of its name: started"
         );
-        // The answer starts it (held here by the download limit: its start went on).
+        // The answer starts it, even with a previously saved quota.
         app.settings.limits_on = true;
         app.quota.blocked = true;
         drop(held);
@@ -15381,7 +15270,7 @@ mod start_disk_tests {
             !app.video_places.waiting(2)
         });
         assert_eq!(get(&app, 2).dest, dir.path().join("a (1).bin"));
-        assert!(app.quota.held.contains(&2), "its start went on");
+        assert!(get(&app, 2).live.is_some(), "its start went on");
         app.stop(3);
     }
 

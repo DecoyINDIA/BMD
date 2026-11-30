@@ -919,7 +919,6 @@ impl Progress {
             // i18n: tab title: how the download is going
             (Tab::Status, crate::i18n::mark("Download status")),
             // i18n: tab title: the tool that limits the download speed
-            (Tab::Limiter, crate::i18n::mark("Speed Limiter")),
             // i18n: tab title: what happens when the download finishes
             (Tab::Completion, crate::i18n::mark("Options on completion")),
         ]

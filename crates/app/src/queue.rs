@@ -150,20 +150,11 @@ pub enum Member {
     },
 }
 
-/// The ids to start now: in queue order, up to `files_at_once` running at once. Failed files
+/// The ids to start now in queue order. Failed files
 /// wait `RETRY_DELAY` and are skipped after `retries` attempts.
 pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<u64> {
-    let running = q
-        .items
-        .iter()
-        .filter(|id| member(**id) == Member::Running)
-        .count() as u32;
-    let mut free = q.files_at_once.max(1).saturating_sub(running);
     let mut out = Vec::new();
     for id in &q.items {
-        if free == 0 {
-            break;
-        }
         let ready = match member(*id) {
             Member::Waiting => true,
             Member::Failed { at, tries } => {
@@ -174,7 +165,6 @@ pub fn to_start(q: &Queue, member: impl Fn(u64) -> Member, now: Instant) -> Vec<
         };
         if ready {
             out.push(*id);
-            free -= 1;
         }
     }
     out
@@ -221,7 +211,7 @@ mod tests {
     }
 
     #[test]
-    fn starts_in_order_up_to_the_limit() {
+    fn starts_all_waiting_files_in_order() {
         let now = Instant::now();
         let st = |id| {
             if id == 1 {
@@ -230,9 +220,9 @@ mod tests {
                 Member::Waiting
             }
         };
-        assert_eq!(to_start(&q(2, &[1, 2, 3]), st, now), vec![2]);
+        assert_eq!(to_start(&q(2, &[1, 2, 3]), st, now), vec![2, 3]);
         assert_eq!(to_start(&q(3, &[1, 2, 3]), st, now), vec![2, 3]);
-        assert!(to_start(&q(1, &[1, 2, 3]), st, now).is_empty());
+        assert_eq!(to_start(&q(1, &[1, 2, 3]), st, now), vec![2, 3]);
     }
 
     /// #341: Stop in a running queue is left alone, and the queue isn't over because of it.
