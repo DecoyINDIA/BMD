@@ -15041,7 +15041,10 @@ mod start_disk_tests {
         assert_eq!(item.dest, dir.path().join("Talk (1).mp4"));
         assert_eq!(item.file_name, "Talk (1).mp4");
         assert!(!item.number_at_start);
-        assert!(!app.quota.held.contains(&id), "the old quota did not hold its start");
+        assert!(
+            !app.quota.held.contains(&id),
+            "the old quota did not hold its start"
+        );
     }
 
     /// Two videos of one name added together are looked at together: both may find the stem

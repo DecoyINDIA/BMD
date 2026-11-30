@@ -1454,9 +1454,14 @@ impl OptionsDialog {
             399.0,
         );
         winui::fit(
-            ui, &p, o.x + 21.0, o.y + 120.0,
+            ui,
+            &p,
+            o.x + 21.0,
+            o.y + 120.0,
             crate::i18n::t("Downloads have no app-imposed connection, speed, or data limits."),
-            LIGHT_TEXT(), o.x + 399.0, "no-download-limits",
+            LIGHT_TEXT(),
+            o.x + 399.0,
+            "no-download-limits",
         );
         // DNS (#36): who answers the names; the details in Settings....
         // i18n: label before the choice of DNS (the service that turns names into addresses)
