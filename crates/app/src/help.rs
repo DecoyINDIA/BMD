@@ -918,6 +918,10 @@ impl About {
                 if winui::link(ui, &p, o.x + 80.0, y, "Support BMD on GitHub", "support") {
                     support();
                 }
+                y += 18.0;
+                if winui::link(ui, &p, o.x + 80.0, y, "Powered by Xolver", "xolver") {
+                    open_page("");
+                }
                 // The last row ends above OK (at 204 when it fits as planned).
                 crate::dialogs::grow_px(ui.ctx(), "about", y + 12.0 - (o.y + 194.0));
                 let ok = winui::button(
