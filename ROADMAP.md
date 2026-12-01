@@ -1331,6 +1331,9 @@ These ship in a later version, when they're ready.
   before a store release: dependable optimized-release checks on 16 KiB-page Android, checking
   the background resume on Android 12 and 13 devices, its translations, more Android versions and
   real phones, and its store listing
+- 📋 **Android: native debug symbols** built into each release bundle and uploaded to Google Play
+  with it, so the store's crash and ANR reports show readable names for the Rust code (planned
+  for the next release; the first Play test release, 1.2.4, ships without them)
 - 🔄 The Safari extension (in 0.5.2): still to check in Safari itself, signed with a Developer ID
 - 🔄 Security hardening before the next version (described in the CHANGELOG when it ships), and
   a check of the dependencies against known advisories in CI

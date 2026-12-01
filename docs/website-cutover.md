@@ -2,6 +2,10 @@
 
 Use [Xolver](https://xolver.in/products/bmd/) as the website in project and store listings. It is the public product, download and first-line help entry point. GitHub continues to host versioned releases and SHA-256 files, issue reporting and the full version-controlled manual.
 
+## Release task
+
+- [ ] After every official BMD release, update the [Xolver product page](https://xolver.in/products/bmd/) and [downloads page](https://xolver.in/downloads/?product=bmd) to make the new version available. Check the displayed version, release notes and download links against the published GitHub release, and verify that the available installers and SHA-256 manifest can be reached. Apply this task to the latest release as well. This is a manual release task; the GitHub release workflow does not update Xolver.
+
 ## Deployment order
 
 1. Release the Xolver page first. In a browser, verify the page and the `#downloads`, `#help`, `#install`, `#browser-integration` and `#troubleshooting` targets. Verify its installer selector still links to the expected GitHub releases.
