@@ -912,6 +912,7 @@
   --go: #57cc5a; --go-hi: #47b94a; --go-ink: #08200b; --stamp: #1b7a26; --accent: #1b7a26;
   --ok: #1b7a26; --warn: #8a5300; --err: #c42b1c; --warn-dot: #F7B500;
   --bg: #fcfcfb; --bg2: #eef1f5; --bd: #c4ccd8; --tx: #111318; --tx2: #5f6676; --hov: rgba(87, 204, 90, .16);
+  --menu-edge: #7b8597;
   --sh: 0 1px 2px rgba(17, 19, 24, .18), 0 6px 14px rgba(17, 19, 24, .18);
   --font: "BMD Plex Sans", "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
 }
@@ -920,6 +921,7 @@
   .pill, .menu, .tip, .guide {
     --accent: #7fe07f; --ok: #7fe07f; --warn: #ffd36b; --err: #ff99a4;
     --bg: #0c1a33; --bg2: #081226; --bd: #2a3d63; --tx: #f2f5fb; --tx2: #b7c3da; --hov: rgba(87, 204, 90, .18);
+    --menu-edge: var(--bd);
     --sh: 0 2px 4px rgba(0, 0, 0, .45), 0 8px 16px rgba(0, 0, 0, .45);
   }
 }
@@ -948,6 +950,7 @@ button {
 .pill:not(.bare) .go .label { font-weight: 700; }
 .more, .x { width: 22px; justify-content: center; flex: none; color: var(--tx2);
   border: 1px solid var(--bd); border-radius: 3px; background: var(--bg); }
+.more { border-color: var(--menu-edge); }
 .more:hover, .x:hover, .more[aria-expanded="true"] { background: var(--hov); color: var(--tx); }
 .more svg, .x svg { width: 10px; height: 10px; }
 .more[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -1021,7 +1024,7 @@ button:focus-visible { outline: none; }
 /* The list: paper white (BMD's navy board in dark mode), one line per quality. */
 .menu {
   position: absolute; width: 318px; max-width: calc(100vw - 16px); padding: 4px; border-radius: 6px;
-  background: var(--bg); color: var(--tx); border: 1px solid var(--bd); box-shadow: var(--sh);
+  background: var(--bg); color: var(--tx); border: 1px solid var(--menu-edge); box-shadow: var(--sh);
   font: 400 12px/1.2 var(--font); display: none; white-space: nowrap;
 }
 .menu.open { display: block; }
@@ -1040,9 +1043,10 @@ button:focus-visible { outline: none; }
 .note a { display: inline-block; margin-top: 3px; color: var(--accent); text-decoration: underline; }
 .rows { max-height: min(300px, 45vh); overflow: auto; overscroll-behavior: contain; }
 .menu button { position: relative; display: flex; width: 100%; height: 28px; gap: 8px; padding-inline: 8px; border-radius: 4px; cursor: default; }
-.menu button:hover { background: var(--hov); }
-.menu button.sel { background: var(--hov); }
-.menu button.sel::before { content: ""; position: absolute; inset-inline-start: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--go); }
+.menu button:hover, .menu button.sel { background: var(--hov); }
+.menu:not(:has(button:focus-visible)) button.sel, .menu button:focus-visible {
+  outline: 1px solid var(--accent); outline-offset: -1px;
+}
 .menu .n { width: 14px; color: var(--tx2); font-size: 11px; text-align: end; flex: none; }
 .menu .q { width: 46px; font-weight: 600; flex: none; }
 .menu .f { color: var(--tx2); flex: 1; overflow: hidden; text-overflow: ellipsis; }
@@ -1053,7 +1057,7 @@ button:focus-visible { outline: none; }
 .menu .best { font: 700 10px/13px var(--font); color: var(--accent); border: 1.5px solid var(--accent); border-radius: 3px; padding: 0 3px; margin-inline-start: 4px; }
 .menu .mi { width: 16px; display: flex; justify-content: center; color: var(--tx2); flex: none; }
 .menu .mi svg { width: 13px; height: 13px; }
-.menu .top .mi { color: var(--go); }
+.menu .top .mi { color: var(--accent); }
 .menu .top .mi svg { width: 14px; height: 14px; }
 .menu .skrow { height: 24px; margin: 2px 8px; border-radius: 4px; background-size: 200% 100%;
   background-image: linear-gradient(90deg, var(--hov), rgba(127, 127, 127, .12), var(--hov));
