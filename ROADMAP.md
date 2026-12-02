@@ -14,6 +14,12 @@ issue, where the details and the discussion are. Released changes are in
 - ✅ Black Marlin appears in the top row of the system share sheet (Direct Share), so a link shared from Instagram, X, YouTube or TikTok reaches it in one tap.
 - ✅ No limits of our own, on desktop and Android: no cap on speed, connections, concurrent downloads or data. The speed limiter, Download limits and connection exceptions settings, dialogs and pages are gone, along with their docs and website page; the engine's own rate limiter stays, unused by the app. Older items below that mention these limits describe what shipped before 1.2.3.
 
+## Releases
+
+- ✅ A release published by hand before its tag's builds finish (1.2.3, 1.2.4) no longer stops the
+  Release workflow: it adds the builds the release lacks and keeps the files, notes and checksums
+  already on it
+
 ## Version 0.5.0
 
 Everything below ships together, in version 0.5.0.

@@ -500,7 +500,36 @@ jobs:
           }
           if ($thanks) { $thanks = "`n`n" + $thanks }
           $all = (Get-ChildItem dist -File).FullName
-          if ($m.Success -and $m.Groups[1].Value.Trim()) {
+          $tag = "${{ github.ref_name }}"
+          # A release already made by hand for this tag (v1.2.3, v1.2.4: published with the
+          # signed Android files before the tag's builds were done) made "gh release create"
+          # fail and left the release without the other builds. Add the files it lacks instead,
+          # and keep what is there: its title, its notes and every file already on it (people
+          # and the updater may have fetched them), with their lines in SHA256SUMS.txt.
+          gh release view $tag --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            $have = @(gh release view $tag --json assets --jq '.assets[].name')
+            if ($LASTEXITCODE -ne 0) { throw "release $tag's files couldn't be listed" }
+            $kept = @()
+            if ($have -contains "SHA256SUMS.txt") {
+              gh release download $tag --pattern SHA256SUMS.txt --dir existing
+              if ($LASTEXITCODE -ne 0) { throw "release $tag's SHA256SUMS.txt couldn't be read" }
+              $kept = @(Get-Content existing/SHA256SUMS.txt | Where-Object { $_.Trim() })
+            }
+            $new = @($files | Where-Object { $have -notcontains $_.Name })
+            if ($new.Count -gt 0) {
+              gh release upload $tag $new.FullName
+              if ($LASTEXITCODE -ne 0) { throw "gh release upload failed ($LASTEXITCODE)" }
+              $added = $new | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+              $merged = @($kept) + @($added) | Sort-Object { ($_ -split '\s+', 2)[1] }
+              Set-Content -Encoding ascii dist/SHA256SUMS.txt $merged
+              gh release upload $tag dist/SHA256SUMS.txt --clobber
+              if ($LASTEXITCODE -ne 0) { throw "SHA256SUMS.txt upload failed ($LASTEXITCODE)" }
+            }
+            gh release edit $tag --latest
+            if ($LASTEXITCODE -ne 0) { throw "gh release edit failed ($LASTEXITCODE)" }
+            Write-Host "Release $tag was already there: added $($new.Count) file(s), kept $($have.Count)."
+          } elseif ($m.Success -and $m.Groups[1].Value.Trim()) {
             # Links into the repository (docs/x.md) would resolve against the release's page:
             # point them at the tagged files.
             $notes = $m.Groups[1].Value.Trim() -replace '\]\((?![a-z]+:|#)([^)\s]+)\)', '](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/$1)'
