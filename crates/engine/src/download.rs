@@ -80,15 +80,22 @@ const INITIAL_PIECE: u64 = 64 * 1024;
 /// sooner than PREEMPT_MIN).
 const PREEMPT_TTFB: u32 = 2;
 const PREEMPT_MIN: Duration = Duration::from_millis(20);
-/// The most connections a download offers to use (IDM's ceiling too).
+/// The most connections a download offers to use (IDM's ceiling too), and what a caller
+/// that sets no limit of its own gets (the app's downloads, the command line's default).
 pub const MAX_CONNECTIONS: u32 = 32;
-/// Legacy threshold retained for compatibility with older settings and clients.
+/// The most connections the engine ever opens for one download, whatever it is given.
+///
+/// "No limit" once reached the engine as `u32::MAX` (1.2.3 to 1.2.5), and it opened one
+/// connection per `INITIAL_PIECE` of the file: a 10 GB file asked for about 162,000 at once.
+/// Each split the file for itself (153,080 segments, all but 600 never started), the server
+/// and the system's network stack stalled them, the progress window drew every segment and
+/// each save wrote a 14 MB state file: the downloads stood still and Windows itself crawled.
 pub const MAX_CONNECTIONS_UNLOCKED: u32 = 128;
 
 #[derive(Clone, Debug)]
 pub struct Options {
     /// Max simultaneous connections. IDM's default is 8 (notes/ENGINE.md §4). Read through
-    /// [`Options::connections`], which ensures it is at least one.
+    /// [`Options::connections`], which keeps it in `1..=MAX_CONNECTIONS_UNLOCKED`.
     pub max_connections: u32,
     /// Mobile admission policy: HTTP(S) only, exact-origin credentials, no site rewrites,
     /// no HTTPS downgrade, no synthesized Referer. Desktop defaults remain unchanged.
@@ -334,9 +341,10 @@ impl Options {
         self.automatic_agent || self.user_agent == crate::agent::IE11_USER_AGENT
     }
 
-    /// The requested number of connections, at least one.
+    /// The connections this download may open: `max_connections` in
+    /// `1..=MAX_CONNECTIONS_UNLOCKED` (`u32::MAX`, "no limit", included: see there).
     pub fn connections(&self) -> u32 {
-        self.max_connections.max(1)
+        self.max_connections.clamp(1, MAX_CONNECTIONS_UNLOCKED)
     }
 
     /// Receive backlog budget, with at least two fixed-size batches per connection.
@@ -6310,14 +6318,16 @@ mod tests {
     }
 
     #[test]
-    fn connections_have_no_upper_cap() {
+    fn connections_stay_in_range() {
         let with = |n| Options {
             max_connections: n,
             ..Options::default()
         };
         assert_eq!(with(0).connections(), 1);
         assert_eq!(with(100).connections(), 100);
-        assert_eq!(with(5000).connections(), 5000);
+        // "No limit" is the engine's ceiling, never one connection per 64 KiB of the file.
+        assert_eq!(with(5000).connections(), MAX_CONNECTIONS_UNLOCKED);
+        assert_eq!(with(u32::MAX).connections(), MAX_CONNECTIONS_UNLOCKED);
         assert_eq!(with(u32::MAX).buffer_budget(), HOLD_MAX);
     }
 

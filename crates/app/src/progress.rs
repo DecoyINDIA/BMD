@@ -2314,14 +2314,42 @@ fn segment_bar(p: &egui::Painter, o: Pos2, item: &Item, segments: &[(u64, f64)])
     let Some(total) = item.size.filter(|t| *t > 0) else {
         return;
     };
-    let col = |v: f64| (v / total as f64 * 511.0).floor() as f32;
-    for &(start, done) in segments {
-        let sx = ix + col(start as f64);
-        if let Some((a, b)) = segment_columns(start, done, total, 511.0) {
-            run(ix + a, ix + b, 1);
-        }
-        run(sx, sx, 2);
+    for (a, b, which) in segment_runs(segments, total) {
+        run(ix + a as f32, ix + b as f32, which);
     }
+}
+
+/// The segment bar's 511 columns as runs `(first, last, profile)` of the downloaded profile (1)
+/// and the start markers (2), each column drawn once however many segments it holds: a column
+/// with a segment's start is a marker, else one a segment's bytes fill is downloaded. Drawn one
+/// segment at a time, 153,080 segments (a 10 GB file in 1.2.5, see the engine's `MAX_CONNECTIONS_UNLOCKED`) were
+/// four million shapes a frame, and the window took seconds for each.
+fn segment_runs(segments: &[(u64, f64)], total: u64) -> Vec<(usize, usize, usize)> {
+    const COLS: usize = 511;
+    let mut cols = [0u8; COLS];
+    let col = |v: f64| ((v / total as f64 * COLS as f64).floor() as usize).min(COLS - 1);
+    for &(start, done) in segments {
+        if let Some((a, b)) = segment_columns(start, done, total, COLS as f64) {
+            for c in &mut cols[a as usize..=b as usize] {
+                *c = (*c).max(1);
+            }
+        }
+        cols[col(start as f64)] = 2;
+    }
+    let mut runs = Vec::new();
+    let mut i = 0;
+    while i < COLS {
+        let which = cols[i];
+        let mut j = i;
+        while j + 1 < COLS && cols[j + 1] == which {
+            j += 1;
+        }
+        if which > 0 {
+            runs.push((i, j, usize::from(which)));
+        }
+        i = j + 1;
+    }
+    runs
 }
 
 /// Why yt-dlp downloads a video itself rather than BMD's engine (#769), as one short line.
@@ -2655,7 +2683,23 @@ mod tests {
 
 #[cfg(test)]
 mod segment_tests {
-    use super::segment_columns;
+    use super::{segment_columns, segment_runs};
+
+    /// Each column is drawn once, a start marker over a downloaded part, whatever the count.
+    #[test]
+    fn the_segment_bar_draws_each_column_once() {
+        let total = 511 * 1000;
+        // Two segments: [0, 1000·100) half done, [1000·200, end) not started.
+        let runs = segment_runs(&[(0, 50_000.0), (200_000, 0.0)], total);
+        assert_eq!(runs, [(0, 0, 2), (1, 49, 1), (200, 200, 2)]);
+        // 153,080 segments of a 10 GB file are at most a run per column.
+        let total = 10_646_913_845u64;
+        let n = 153_080u64;
+        let segs: Vec<_> = (0..n).map(|i| (i * (total / n), 4096.0)).collect();
+        let runs = segment_runs(&segs, total);
+        assert!(runs.len() <= 511, "{}", runs.len());
+        assert!(runs.iter().all(|r| r.2 == 2), "every column holds a start");
+    }
 
     /// #736: two finished halves fill every column up to the next one's start, and the last one
     /// to the bar's end: no gap at 100 %.

@@ -107,7 +107,8 @@ impl Planner {
         self.preempt_after = d;
     }
 
-    /// Restore saved progress. Fails if the saved segments don't tile `[0, size)` exactly.
+    /// Restore saved progress. Fails if the saved segments don't tile `[0, size)` exactly. The
+    /// segments nothing was written to join the one before them.
     pub fn resume(size: u64, min_split: u64, saved: &[SavedSegment]) -> Result<Self, InvalidState> {
         let mut expect = 0;
         for s in saved {
@@ -119,18 +120,26 @@ impl Planner {
         if expect != size {
             return Err(InvalidState);
         }
-        let segs = saved
-            .iter()
-            .map(|s| Segment {
-                start: s.start,
-                cursor: s.cursor,
-                reserved: s.cursor,
-                end: s.end,
-                worker: None,
-                receiving: false,
-                given_at: None,
-            })
-            .collect();
+        // A segment nothing was written to yet joins the one before it: its bytes come next
+        // there. A split that never started is only a start marker, and a state from 1.2.3 to
+        // 1.2.5 held over 150,000 of them (a connection opened per 64 KiB of the file, see
+        // `MAX_CONNECTIONS_UNLOCKED`); every planner step, save and frame went through them all.
+        // The connections split the rest again as they free up, as on a fresh download.
+        let mut segs: Vec<Segment> = Vec::with_capacity(saved.len().min(1024));
+        for s in saved {
+            match segs.last_mut() {
+                Some(last) if s.cursor == s.start => last.end = s.end,
+                _ => segs.push(Segment {
+                    start: s.start,
+                    cursor: s.cursor,
+                    reserved: s.cursor,
+                    end: s.end,
+                    worker: None,
+                    receiving: false,
+                    given_at: None,
+                }),
+            }
+        }
         Ok(Planner {
             size,
             min_split: min_split.max(1),

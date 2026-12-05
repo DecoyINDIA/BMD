@@ -12,7 +12,8 @@ issue, where the details and the discussion are. Released changes are in
 
 - ✅ Start a download from the link editor. Public Instagram Reel links that expose a valid MP4 stream through Android HTTPS and use the existing verification and save flow.
 - ✅ Black Marlin appears in the top row of the system share sheet (Direct Share), so a link shared from Instagram, X, YouTube or TikTok reaches it in one tap.
-- ✅ No limits of our own, on desktop and Android: no cap on speed, connections, concurrent downloads or data. The speed limiter, Download limits and connection exceptions settings, dialogs and pages are gone, along with their docs and website page; the engine's own rate limiter stays, unused by the app. Older items below that mention these limits describe what shipped before 1.2.3.
+- ✅ No limits of our own, on desktop and Android: no cap on speed, concurrent downloads or data. The speed limiter, Download limits and connection exceptions settings, dialogs and pages are gone, along with their docs and website page; the engine's own rate limiter stays, unused by the app. Older items below that mention these limits describe what shipped before 1.2.3.
+- ✅ A download opens as many connections as the engine uses (32, the command line's default too; at most 128 when asked for more). "No limit" had reached the engine as no ceiling at all from 1.2.3 to 1.2.5: a large file opened thousands of connections at once, stalled, and slowed the whole computer. A download saved then resumes without the thousands of empty pieces it was cut into, and the progress window draws its segment bar column by column, whatever the count.
 
 ## Releases
 

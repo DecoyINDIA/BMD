@@ -200,6 +200,40 @@ fn save_resume_round_trip() {
 }
 
 #[test]
+fn resume_joins_segments_nothing_was_written_to() {
+    let s = |start, cursor, end| SavedSegment { start, cursor, end };
+    // What 1.2.5 saved for a 10 GB file: a few started segments among thousands of 64 KiB
+    // splits no connection ever began.
+    let mut saved = vec![s(0, 0, 64 * 1024)];
+    for i in 1..20_000u64 {
+        let start = i * 64 * 1024;
+        let cursor = if i % 1000 == 0 { start + 4096 } else { start };
+        saved.push(s(start, cursor, start + 64 * 1024));
+    }
+    let size = 20_000 * 64 * 1024;
+    let r = Planner::resume(size, 12 * 1024, &saved).unwrap();
+    check_invariants(&r);
+    // The first segment, and one per started split (19 of them).
+    assert_eq!(r.segments().len(), 20);
+    assert_eq!(r.downloaded(), 19 * 4096);
+    let second = r.segments()[1];
+    assert_eq!(
+        (second.start, second.cursor, second.end),
+        (1000 * 65536, 1000 * 65536 + 4096, 2000 * 65536)
+    );
+    // Finished and partly written segments are kept as they are.
+    let kept = [s(0, 10, 10), s(10, 15, 20), s(20, 20, 30), s(30, 40, 40)];
+    let r = Planner::resume(40, 1, &kept).unwrap();
+    let got: Vec<_> = r
+        .segments()
+        .iter()
+        .map(|g| (g.start, g.cursor, g.end))
+        .collect();
+    assert_eq!(got, [(0, 10, 10), (10, 15, 30), (30, 40, 40)]);
+    check_invariants(&r);
+}
+
+#[test]
 fn resume_rejects_bad_state() {
     let s = |start, cursor, end| SavedSegment { start, cursor, end };
     assert!(Planner::resume(10, 1, &[s(0, 0, 5)]).is_err(), "short");

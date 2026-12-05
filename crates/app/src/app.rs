@@ -3685,7 +3685,9 @@ impl App {
         let own = self.settings.own_user_agent();
         let given = context.user_agent.as_deref().or(own);
         let opts = Options {
-            max_connections: u32::MAX,
+            // No limit of the app's own: the engine's. 1.2.3 to 1.2.5 asked for `u32::MAX`, and
+            // the engine opened one connection per 64 KiB of the file (`MAX_CONNECTIONS_UNLOCKED`).
+            max_connections: bmd_engine::download::MAX_CONNECTIONS,
             proxy: self.settings.proxy_for(context),
             dns: self.settings.dns(),
             route: self.route.clone(),
