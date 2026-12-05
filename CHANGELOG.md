@@ -5,6 +5,18 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-05
+
+### Changed
+
+- **Desktop:** Reorganized the Downloads toolbar and improved keyboard navigation between the toolbar, categories and download list.
+- **Chrome integration:** Updated the native host and release packaging to use the new Chrome Web Store extension ID.
+
+### Fixed
+
+- **Desktop:** Fixed a progress window freeze on downloads with many segments and improved YouTube dropdown contrast in the light theme.
+- **Android:** Reports copyright restrictions on public Instagram Reel embeds and gives a clearer message when Instagram provides no downloadable video.
+
 ## [1.2.4] - 2026-11-30
 
 ### Added

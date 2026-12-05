@@ -23,8 +23,8 @@ android {
         applicationId = "com.blackmarlin.downloader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.2.4"
+        versionCode = 10
+        versionName = "1.2.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // shortcuts.xml cannot use the manifest's ${applicationId}; the debug suffix is set below.
         resValue("string", "share_target_package", "com.blackmarlin.downloader")
