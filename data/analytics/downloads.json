@@ -2,14 +2,14 @@
   "schema_version": 1,
   "repository": "DecoyINDIA/BMD",
   "tracking_started_at": "2026-11-26T16:20:48Z",
-  "last_updated_at": "2026-12-05T06:59:41Z",
-  "last_successful_api_sync_at": "2026-12-05T06:59:41Z",
+  "last_updated_at": "2026-12-05T20:10:46Z",
+  "last_successful_api_sync_at": "2026-12-05T20:10:46Z",
   "api_status": "ok",
   "api_error": null,
   "rate_limit": {
     "remaining": 4997,
     "limit": 5000,
-    "reset_at": "2026-12-05T07:59:41Z"
+    "reset_at": "2026-12-05T21:10:47Z"
   },
   "classification_policy": {
     "product_downloads": "Installers, portable archives, Linux packages (.AppImage, .deb, .rpm, .tar.gz), experimental macOS .dmg, and browser extensions (.zip, .xpi). Zero double-counting.",
@@ -22,70 +22,70 @@
     "watchers": 0,
     "contributors_count": 3,
     "default_branch": "main",
-    "pushed_at": "2026-12-05T05:47:22Z"
+    "pushed_at": "2026-12-05T07:00:05Z"
   },
   "summary": {
     "release_count": 8,
-    "total_product_downloads": 103,
-    "total_auxiliary_downloads": 89,
-    "total_all_assets": 192,
+    "total_product_downloads": 108,
+    "total_auxiliary_downloads": 94,
+    "total_all_assets": 202,
     "latest_release_tag": "v1.2.6",
     "latest_release_published_at": "2026-12-05T06:37:21Z",
-    "latest_release_downloads": 23,
-    "latest_release_all_assets": 34,
+    "latest_release_downloads": 28,
+    "latest_release_all_assets": 43,
     "most_downloaded_release": {
-      "tag_name": "v1.2.5",
-      "product_downloads": 25,
-      "all_assets_downloads": 42
+      "tag_name": "v1.2.6",
+      "product_downloads": 28,
+      "all_assets_downloads": 43
     },
     "most_downloaded_platform": {
       "name": "Windows",
-      "downloads": 61
+      "downloads": 66
     },
-    "daily_delta": 55,
-    "weekly_delta": 110,
+    "daily_delta": 56,
+    "weekly_delta": 113,
     "monthly_delta": null,
     "delta_notes": {
-      "daily_delta": "Computed from 2026-12-03T06:46:03Z to 2026-12-05T06:59:41Z",
-      "weekly_delta": "Computed from 2026-11-28T01:17:07Z to 2026-12-05T06:59:41Z",
-      "monthly_delta": "Insufficient history (206h recorded; requires >= 30d since tracking started)"
+      "daily_delta": "Computed from 2026-12-04T07:40:21Z to 2026-12-05T20:10:46Z",
+      "weekly_delta": "Computed from 2026-11-28T15:19:13Z to 2026-12-05T20:10:46Z",
+      "monthly_delta": "Insufficient history (219h recorded; requires >= 30d since tracking started)"
     }
   },
   "platforms": [
     {
       "name": "Windows",
-      "downloads": 61,
+      "downloads": 66,
       "category": "downloadable",
-      "share_of_product_pct": 59.22,
-      "share_of_all_assets_pct": 31.77
+      "share_of_product_pct": 61.11,
+      "share_of_all_assets_pct": 32.67
     },
     {
       "name": "Linux",
       "downloads": 24,
       "category": "downloadable",
-      "share_of_product_pct": 23.3,
-      "share_of_all_assets_pct": 12.5
+      "share_of_product_pct": 22.22,
+      "share_of_all_assets_pct": 11.88
     },
     {
       "name": "macOS (Experimental)",
       "downloads": 6,
       "category": "downloadable",
-      "share_of_product_pct": 5.83,
-      "share_of_all_assets_pct": 3.12
+      "share_of_product_pct": 5.56,
+      "share_of_all_assets_pct": 2.97
     },
     {
       "name": "Browser Extensions",
       "downloads": 12,
       "category": "downloadable",
-      "share_of_product_pct": 11.65,
-      "share_of_all_assets_pct": 6.25
+      "share_of_product_pct": 11.11,
+      "share_of_all_assets_pct": 5.94
     },
     {
       "name": "Other / Auxiliary",
-      "downloads": 89,
+      "downloads": 94,
       "category": "auxiliary",
       "share_of_product_pct": 0.0,
-      "share_of_all_assets_pct": 46.35
+      "share_of_all_assets_pct": 46.53
     }
   ],
   "releases": [
@@ -95,21 +95,21 @@
       "published_at": "2026-12-05T06:37:21Z",
       "prerelease": false,
       "html_url": "https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.6",
-      "product_downloads": 23,
-      "auxiliary_downloads": 11,
-      "all_assets_downloads": 34,
+      "product_downloads": 28,
+      "auxiliary_downloads": 15,
+      "all_assets_downloads": 43,
       "asset_count": 37,
       "platforms": {
-        "Windows": 10,
+        "Windows": 15,
         "Linux": 8,
         "macOS (Experimental)": 2,
         "Browser Extensions": 3,
-        "Other / Auxiliary": 11
+        "Other / Auxiliary": 15
       },
       "assets": [
         {
           "name": "BMD-1.2.6-setup.exe",
-          "download_count": 2,
+          "download_count": 6,
           "size": 20479757,
           "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/BMD-1.2.6-setup.exe",
           "category": "downloadable",
@@ -118,12 +118,21 @@
         },
         {
           "name": "SHA256SUMS.txt",
-          "download_count": 2,
+          "download_count": 6,
           "size": 3372,
           "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/SHA256SUMS.txt",
           "category": "auxiliary",
           "kind": "auxiliary",
           "platform": "Other / Auxiliary"
+        },
+        {
+          "name": "BMD-1.2.6-x64.zip",
+          "download_count": 2,
+          "size": 25682297,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/BMD-1.2.6-x64.zip",
+          "category": "downloadable",
+          "kind": "installer_or_package",
+          "platform": "Windows"
         },
         {
           "name": "BMD-1.2.6-arm64.zip",
@@ -378,15 +387,6 @@
           "platform": "Other / Auxiliary"
         },
         {
-          "name": "BMD-1.2.6-x64.zip",
-          "download_count": 1,
-          "size": 25682297,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/BMD-1.2.6-x64.zip",
-          "category": "downloadable",
-          "kind": "installer_or_package",
-          "platform": "Windows"
-        },
-        {
           "name": "BMD-1.2.6-x86.zip",
           "download_count": 1,
           "size": 24264133,
@@ -449,17 +449,26 @@
       "prerelease": false,
       "html_url": "https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.5",
       "product_downloads": 25,
-      "auxiliary_downloads": 17,
-      "all_assets_downloads": 42,
+      "auxiliary_downloads": 18,
+      "all_assets_downloads": 43,
       "asset_count": 39,
       "platforms": {
         "Windows": 12,
         "Linux": 8,
         "macOS (Experimental)": 2,
         "Browser Extensions": 3,
-        "Other / Auxiliary": 17
+        "Other / Auxiliary": 18
       },
       "assets": [
+        {
+          "name": "BMD-1.2.5-android-signed.apk",
+          "download_count": 4,
+          "size": 19859904,
+          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/BMD-1.2.5-android-signed.apk",
+          "category": "auxiliary",
+          "kind": "auxiliary",
+          "platform": "Other / Auxiliary"
+        },
         {
           "name": "BMD-1.2.5-setup.exe",
           "download_count": 4,
@@ -468,15 +477,6 @@
           "category": "downloadable",
           "kind": "installer_or_package",
           "platform": "Windows"
-        },
-        {
-          "name": "BMD-1.2.5-android-signed.apk",
-          "download_count": 3,
-          "size": 19859904,
-          "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/BMD-1.2.5-android-signed.apk",
-          "category": "auxiliary",
-          "kind": "auxiliary",
-          "platform": "Other / Auxiliary"
         },
         {
           "name": "BMD-1.2.5-symbols-windows-x64.zip",
@@ -1865,6 +1865,31 @@
       },
       "per_platform_product": {
         "Windows": 61,
+        "Linux": 24,
+        "macOS (Experimental)": 6,
+        "Browser Extensions": 12
+      }
+    },
+    {
+      "timestamp": "2026-12-05T20:10:46Z",
+      "total_product_downloads": 108,
+      "total_all_assets": 202,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "release_count": 8,
+      "per_release_product": {
+        "v1.2.6": 28,
+        "v1.2.5": 25,
+        "v1.2.4": 14,
+        "v1.2.3": 10,
+        "v1.2.2": 23,
+        "v1.2.1": 2,
+        "v1.2.0": 3,
+        "v1.0.0": 3
+      },
+      "per_platform_product": {
+        "Windows": 66,
         "Linux": 24,
         "macOS (Experimental)": 6,
         "Browser Extensions": 12
