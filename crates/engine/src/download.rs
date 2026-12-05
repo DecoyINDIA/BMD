@@ -74,15 +74,23 @@ const LINK_WINDOW: Duration = Duration::from_secs(1);
 const SHED_GRACE: Duration = Duration::from_secs(2);
 const SHED_RATIO: u64 = 4;
 const SHED_LEFT: Duration = Duration::from_secs(2);
+/// Connections are opened this many at a time (IDM ramps up in waves too): the next ones once
+/// those open are receiving, none once the host has refused one. Opened all at once, the
+/// connections a host allows no more of were refused all at once: OVH's test files allow 5,
+/// refused 27 of 32 with 429, and then blocked the computer.
+const WAVE: u32 = 8;
+/// How often `supervise` looks whether the next wave of connections may open.
+const WAVE_CHECK: Duration = Duration::from_millis(100);
 /// A download starts with one connection per this many bytes (at most `max_connections`).
 const INITIAL_PIECE: u64 = 64 * 1024;
 /// A pending connection is taken over after this many first-byte times of the probe (and never
 /// sooner than PREEMPT_MIN).
 const PREEMPT_TTFB: u32 = 2;
 const PREEMPT_MIN: Duration = Duration::from_millis(20);
-/// The most connections a download offers to use (IDM's ceiling too), and what a caller
-/// that sets no limit of its own gets (the app's downloads, the command line's default).
-pub const MAX_CONNECTIONS: u32 = 32;
+/// The most connections a download uses by default: what a caller
+/// that sets no limit of its own gets (the app's downloads, the command line's default). Few,
+/// as servers that limit connections per computer refuse and then block the rest.
+pub const MAX_CONNECTIONS: u32 = 4;
 /// The most connections the engine ever opens for one download, whatever it is given.
 ///
 /// "No limit" once reached the engine as `u32::MAX` (1.2.3 to 1.2.5), and it opened one
@@ -174,7 +182,8 @@ pub struct Options {
     pub checksum: Option<crate::verify::Hash>,
     /// Reconnect a connection far slower than the others (see `SHED_*`). Beyond IDM's rule.
     pub shed_slow: bool,
-    /// Connection caps learned per host, shared by the downloads that use the same table.
+    /// Connection caps learned per host, shared by the downloads that use the same table. None:
+    /// the download learns them in a table of its own (never not at all, see `host_limits`).
     pub host_limits: Option<Arc<crate::hosts::HostLimits>>,
     /// Resume across a changed modification time (IDM: "Ignore file modification time changes
     /// when resuming a download"): servers that stamp every answer with a new date would
@@ -1816,6 +1825,22 @@ struct Ctx {
     /// The browser-like connection every request goes through instead of `client`, when only it
     /// got past the site's bot check (#668).
     browser: Option<Arc<crate::browserlike::Browser>>,
+    /// The connections each host allows, as learned (`Options::host_limits`, else this
+    /// download's own).
+    limits: Arc<crate::hosts::HostLimits>,
+    /// The host refused a connection of this download while others worked (`Error::refused`):
+    /// no more are opened (`WAVE`).
+    refused: std::sync::atomic::AtomicBool,
+}
+
+/// The table a download learns its hosts' connection limits in: the caller's, shared with its
+/// other downloads, else one of its own. Never none: without it, every extra connection a host
+/// refused (429, 503, a refused connect) retried at once, all of them over and over, and a host
+/// that limits connections per client then blocked the computer: OVH's test files took 32
+/// connections, refused 27 with 429, stopped sending to the other 5 four seconds in and let no
+/// new connection in for minutes (1.2.3 to 1.2.6, whose app passed none).
+fn host_limits(opts: &Options) -> Arc<crate::hosts::HostLimits> {
+    opts.host_limits.clone().unwrap_or_default()
 }
 
 /// An answer's body coming in: an HTTP response, or an FTP transfer.
@@ -2653,6 +2678,8 @@ async fn run_fresh(
             answered: Default::default(),
             size,
             file: file.clone(),
+            limits: host_limits(&opts),
+            refused: Default::default(),
             opts: opts.clone(),
             shared: shared.clone(),
             // A child token: the supervisor stops its own connections without cancelling the
@@ -2911,6 +2938,8 @@ async fn run_fresh_ftp(
             answered: Default::default(),
             size,
             file: file.clone(),
+            limits: host_limits(&opts),
+            refused: Default::default(),
             opts: opts.clone(),
             shared: shared.clone(),
             cancel: cancel.child_token(),
@@ -3150,6 +3179,8 @@ async fn run_resume(
         answered: Default::default(),
         size,
         file: file.clone(),
+        limits: host_limits(&opts),
+        refused: Default::default(),
         opts,
         shared: shared.clone(),
         cancel: cancel.child_token(),
@@ -4317,7 +4348,7 @@ async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), Error> {
     }
     // No more connections than the host is known to allow.
     let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-    let learned = ctx.opts.host_limits.as_ref().and_then(|h| h.cap(&host));
+    let learned = ctx.limits.cap(&host);
     let wanted = ctx.opts.connections();
     if let Some(cap) = learned.filter(|c| *c < wanted) {
         ctx.shared
@@ -4342,10 +4373,15 @@ async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), Error> {
     } else {
         1
     };
-    while next_id < if held { scouts.min(max) } else { max } {
+    // The others `WAVE` at a time: the next wave once every connection with a part to fetch
+    // is receiving it, none once the host has refused one while others worked.
+    let mut open = if held { scouts.min(max) } else { WAVE.min(max) };
+    while next_id < open {
         set.spawn(worker(ctx.clone(), next_id, None));
         next_id += 1;
     }
+    let mut waves = tokio::time::interval(WAVE_CHECK);
+    waves.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let mut last_err = None;
     loop {
         let joined = tokio::select! {
@@ -4355,12 +4391,31 @@ async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), Error> {
             },
             () = ctx.range_answered.notified(), if held => {
                 held = false;
+                open = WAVE.min(max).max(next_id);
                 if ctx.browser.is_some() && next_id < max {
                     ctx.shared.event(format!(
                         "{host} takes ranges on the browser-like connection: {max} connections"
                     ));
                 }
-                while next_id < max {
+                while next_id < open {
+                    set.spawn(worker(ctx.clone(), next_id, None));
+                    next_id += 1;
+                }
+                continue;
+            }
+            _ = waves.tick(), if !held && next_id < max => {
+                if ctx.refused.load(Ordering::Relaxed) {
+                    continue;
+                }
+                // Every connection with a part has its first bytes: the host took them all.
+                let (working, receiving) = ctx
+                    .shared
+                    .with_planner(|p| (p.active_workers(), p.receiving_workers()));
+                if working > receiving {
+                    continue;
+                }
+                open = (open + WAVE).min(max);
+                while next_id < open {
                     set.spawn(worker(ctx.clone(), next_id, None));
                     next_id += 1;
                 }
@@ -4493,17 +4548,17 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
                     .shared
                     .with_planner(|p| (p.active_workers(), p.receiving_workers()));
                 let others = working > 0;
+                if e.refused() && others {
+                    ctx.refused.store(true, Ordering::Relaxed);
+                }
                 // An extra connection refused while others work: the host's connection limit.
                 // Once learned (twice seen), this connection retires instead of retrying — if the
                 // others fill the cap. Below it the server most likely still counts a connection
                 // of ours that just closed (a shed or a split reconnects at once): retry as usual
                 // (benchmark 2026-10-29: retiring here left 50 MiB on one connection for 12 s).
-                if e.refused()
-                    && others
-                    && let Some(limits) = &ctx.opts.host_limits
-                {
+                if e.refused() && others {
                     let host = ctx.target().url.host_str().unwrap_or("").to_owned();
-                    if let Some(cap) = limits.refused(&host, receiving as u32)
+                    if let Some(cap) = ctx.limits.refused(&host, receiving as u32)
                         && working as u32 >= cap
                     {
                         ctx.shared.event(format!(
@@ -5503,14 +5558,12 @@ async fn receive(
                 if n < want {
                     refund(want - n);
                 }
-                if pace.received == 0
-                    && n > 0
-                    && let Some(limits) = &ctx.opts.host_limits
-                {
+                if pace.received == 0 && n > 0 {
                     // This connection's first data: tell the host's learned cap how many are
                     // receiving now.
                     let now = ctx.shared.with_planner(|p| p.receiving_workers()) as u32;
-                    limits.working(ctx.target().url.host_str().unwrap_or(""), now);
+                    ctx.limits
+                        .working(ctx.target().url.host_str().unwrap_or(""), now);
                 }
                 out.push(&chunk[..n as usize]);
                 pace.received += n;
@@ -5938,11 +5991,22 @@ fn yardstick(received: u64, elapsed: Duration) -> Option<u64> {
 /// Whether connection `id` should reconnect (`too_slow`), its next byte `at`. Never while a
 /// speed limit makes connections slow on purpose, nor under `request_cap`: each request ends
 /// soon by itself, and the server's pace varies from one to the next (YouTube's, #769:
-/// reconnecting cost more than it won).
+/// reconnecting cost more than it won). Nor at a host whose connection limit was learned: it
+/// shares one pace among a computer's connections, so the others are slow beside the fastest
+/// by its choice, and it still counts the connection closed when the new one asks: it refuses
+/// that one. OVH's test files did so with 429 after 5 connections, and the shed connections'
+/// new requests got the computer blocked there in 15 s.
 fn should_shed(ctx: &Ctx, id: WorkerId, pace: &Pace, at: u64) -> bool {
     let limited = ctx.shared.limiter.get().is_some()
         || ctx.opts.global.as_ref().is_some_and(|g| g.get().is_some());
     if !ctx.opts.shed_slow || limited || ctx.opts.cap().is_some() {
+        return false;
+    }
+    if ctx
+        .limits
+        .cap(ctx.target().url.host_str().unwrap_or(""))
+        .is_some()
+    {
         return false;
     }
     let held = ctx.shared.disk_held.lock().unwrap().map(|t| t.elapsed());

@@ -41,7 +41,7 @@ enum Cmd {
         /// Folder to save into (name from the server), or a file path ending in a name.
         #[arg(short, long, default_value = ".")]
         output: PathBuf,
-        /// Maximum connections (1 to 128, default 32).
+        /// Maximum connections (1 to 128, default 4).
         #[arg(short, long, default_value_t = bmd_engine::download::MAX_CONNECTIONS,
               value_parser = clap::value_parser!(u32).range(1..=128))]
         connections: u32,
@@ -331,7 +331,7 @@ enum Cmd {
     Resume {
         /// The `<file>.bmd.json` next to the unfinished download.
         state: PathBuf,
-        /// Maximum connections (1 to 128, default 32).
+        /// Maximum connections (1 to 128, default 4).
         #[arg(short, long, default_value_t = bmd_engine::download::MAX_CONNECTIONS,
               value_parser = clap::value_parser!(u32).range(1..=128))]
         connections: u32,

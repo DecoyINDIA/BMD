@@ -900,7 +900,7 @@ impl Settings {
         .unwrap_or_default()
     }
 
-    /// The most connections Options → Connection lets a download use: 32, or 128 once more are
+    /// The most connections Options → Connection lets a download use: 4, or 128 once more are
     /// allowed.
     pub fn connection_limit(&self) -> u32 {
         if self.many_connections {

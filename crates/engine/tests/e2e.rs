@@ -368,6 +368,60 @@ async fn a_host_connection_limit_is_learned_and_reused() {
 }
 
 #[tokio::test]
+async fn a_host_connection_limit_is_learned_without_a_shared_table() {
+    // A caller with no table of its own (the app from 1.2.3 to 1.2.6, the command line): the
+    // download still learns the host's limit, and the connections it refuses stop asking. They
+    // retried at once instead, every one of them, until OVH's test server (32 connections, 27
+    // refused with 429) blocked the computer and the download stood still.
+    let s = server("rate=2M&max_conns=2").await;
+    let opts = Options {
+        max_connections: 32,
+        ..fast_opts()
+    };
+    assert!(opts.host_limits.is_none());
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url: s.url("/gen/4M/d.bin?seed=34").parse().unwrap(),
+        headers: Default::default(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    let dl = Download::start(req, opts);
+    let monitor = dl.monitor();
+    let out = dl.wait().await.expect("download succeeds");
+    let mut want = vec![0; 4 << 20];
+    content::fill(34, 0, &mut want);
+    assert!(
+        std::fs::read(&out.path).unwrap() == want,
+        "content mismatch"
+    );
+    tokio::time::timeout(SETTLE, s.settled())
+        .await
+        .expect("every request ends");
+    let snap = monitor.snapshot();
+    let texts: Vec<&str> = snap.events.iter().map(|e| e.text.as_str()).collect();
+    // Learned as 1 or 2: refusals can come before the second connection's first byte (see
+    // `a_host_connection_limit_is_learned_and_reused`).
+    assert!(
+        texts.iter().any(|t| t.contains("connection(s) (learned)")),
+        "{texts:?}"
+    );
+    // Only the first wave's extra connections are asked for and refused, about once each (one
+    // or two twice: the limit is learned from the second refusal); no wave opens after them.
+    // They were all 31 extra connections, each refused once per retry (6 each, 180 in all).
+    let refused = s
+        .log()
+        .iter()
+        .filter(|e| e.outcome == "fault:max_conns")
+        .count();
+    assert!(refused <= 2 * 8, "{refused} refusals");
+    assert!(
+        snap.connections.len() <= 8,
+        "{} connections",
+        snap.connections.len()
+    );
+}
+
+#[tokio::test]
 async fn a_refusal_below_the_learned_cap_is_retried() {
     // The cap (2) is known, but a slot is still held elsewhere (here another client; in practice
     // a connection of ours that just closed and the server hasn't noticed yet): the second
@@ -578,6 +632,30 @@ async fn a_slow_connection_on_a_shared_link_is_still_replaced() {
         slow.iter().all(|(ms, ..)| *ms < 20_000),
         "a slow request held its piece (ms, sent, asked): {slow:?}"
     );
+}
+
+#[tokio::test]
+async fn connections_to_a_host_with_a_learned_limit_are_not_shed() {
+    // A host that allows 3 connections (learned) and paces some far below the others: OVH's
+    // test files, whose one fast connection made the others "much slower". Shed, a connection
+    // asks again while the host still counts the one it closed: it is refused, and OVH blocked
+    // the computer for its new requests. The slow ones keep their place instead.
+    let s = server("rate=4M&slow_every=3&slow_rate=128K&max_conns=3").await;
+    let limits = std::sync::Arc::new(bmd_engine::hosts::HostLimits::default());
+    limits.refused("127.0.0.1", 3);
+    limits.refused("127.0.0.1", 3);
+    let opts = Options {
+        host_limits: Some(limits),
+        max_connections: 3,
+        ..fast_opts()
+    };
+    let (log, size, shed) = fetch_counting_sheds(&s, "/gen/32M/capped.bin?seed=35", 35, opts).await;
+    assert_eq!(size, 32 << 20);
+    assert!(
+        log.iter().any(|e| e.rate == Some(128 << 10)),
+        "the fault was there"
+    );
+    assert_eq!(shed, 0, "a connection to a limited host was shed as slow");
 }
 
 #[tokio::test]

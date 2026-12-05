@@ -1438,6 +1438,11 @@ pub struct App {
     turn_off: Option<dialogs::TurnOffCountdown>,
     /// The global speed cap shared by every download (Speed Limiter settings).
     global: std::sync::Arc<bmd_engine::limiter::Limiter>,
+    /// The connections each server allows, as its refusals taught (shared by every download,
+    /// so the next one to that server starts within it). Not a limit of BMD's own: without it,
+    /// a server that allows few connections per client was asked again and again by every
+    /// connection it refused, and blocked the computer (see `bmd_engine::hosts`).
+    host_limits: std::sync::Arc<bmd_engine::hosts::HostLimits>,
     /// The notification-area icon (created on the first frame), the window hidden in it, and
     /// a real exit under way (closing the window otherwise only hides it, as IDM does).
     tray: Option<crate::tray::Tray>,
@@ -2120,6 +2125,7 @@ impl App {
             deferred_torrent_queue,
             turn_off: None,
             global: std::sync::Arc::new(bmd_engine::limiter::Limiter::new(None)),
+            host_limits: Default::default(),
             batch_clip: None,
             tray: None,
             #[cfg(target_os = "linux")]
@@ -3694,7 +3700,7 @@ impl App {
             // Through a debrid account when one takes this host (#44).
             unlocker: self.debrid_route().unlocker(url, direct),
             global: Some(self.global.clone()),
-            host_limits: None,
+            host_limits: Some(self.host_limits.clone()),
             ignore_mtime: self.settings.ignore_mtime,
             server_time: self.settings.set_creation_date,
             ftp_passive: self.settings.ftp_passive,

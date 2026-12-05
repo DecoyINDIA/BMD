@@ -5,6 +5,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### Fixed
+
+- **Desktop and command line:** Downloads from servers that allow only a few connections per computer no longer stop a few seconds in. Since 1.2.3 every connection such a server refused asked again at once, until the server stopped answering the computer altogether; BMD now opens connections 8 at a time and stops adding them once a server refuses one, learns how many the server allows and stops the others (as before 1.2.3), and no longer reopens the connections such a server keeps slower than the rest.
+- **Desktop and command line:** A download now uses up to 4 connections by default (the command line's `-c` still takes 1 to 128), as many as the servers that limit connections per computer allow.
+
 ## [1.2.6] - 2026-12-05
 
 ### Fixed
