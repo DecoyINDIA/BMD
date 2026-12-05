@@ -9427,6 +9427,40 @@ impl App {
         let full = ui.max_rect();
         // The client area, laid out from the right in a right-to-left interface (winui).
         let _surface = winui::Surface::enter(full.min.x, full.max.x);
+        // The keys go round the toolbar, the Categories tree and the download list with Tab and
+        // Shift+Tab (`tab_to`), while no menu is open and no text box has them (#1190: the
+        // toolbar couldn't be reached at all). A press anywhere takes them from the toolbar (the
+        // list and the tree take them by a click).
+        let pane_tab = self.popup.is_none()
+            && self.open_menu.is_none()
+            && ctx.memory(|m| m.focused().is_none());
+        if ctx.input(|i| i.pointer.any_pressed()) {
+            self.toolbar_keys = false;
+        }
+        if pane_tab {
+            let (tab, back) = ctx.input_mut(|i| {
+                let back = i.modifiers.shift;
+                // Shift+Tab too (a key without Shift in the pattern matches it either way).
+                (i.consume_key(egui::Modifiers::NONE, egui::Key::Tab), back)
+            });
+            if tab {
+                // egui saw the key before the frame began. Stop it handing focus to the
+                // caption buttons when the main window's pane cycle handled Tab.
+                ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
+                let from = if self.toolbar_keys {
+                    Some(Pane::Toolbar)
+                } else if self.tree_keys && self.show_categories {
+                    Some(Pane::Tree)
+                } else if self.list.has_keys() {
+                    Some(Pane::List)
+                } else {
+                    None
+                };
+                self.give_keys(tab_to(from, self.show_categories, back));
+                crate::chrome::show_cues(&ctx);
+            }
+        }
+
         // A style theme's title bar, drawn above the layout (Windows; #45), mirrored right to
         // left as the progress window's.
         let full = self.drawn_caption(ui, full);
@@ -9557,38 +9591,11 @@ impl App {
             }
         }
 
-        // The keys go round the toolbar, the Categories tree and the download list with Tab and
-        // Shift+Tab (`tab_to`), while no menu is open and no text box has them (#1190: the
-        // toolbar couldn't be reached at all). A press anywhere takes them from the toolbar (the
-        // list and the tree take them by a click).
         let free = self.popup.is_none()
             && self.open_menu.is_none()
             && ctx.memory(|m| m.focused().is_none());
-        if ctx.input(|i| i.pointer.any_pressed()) {
-            self.toolbar_keys = false;
-        }
-        if free {
-            let (tab, back) = ctx.input_mut(|i| {
-                let back = i.modifiers.shift;
-                // Shift+Tab too (a key without Shift in the pattern matches it either way).
-                (i.consume_key(egui::Modifiers::NONE, egui::Key::Tab), back)
-            });
-            if tab {
-                let from = if self.toolbar_keys {
-                    Some(Pane::Toolbar)
-                } else if self.tree_keys && self.show_categories {
-                    Some(Pane::Tree)
-                } else if self.list.has_keys() {
-                    Some(Pane::List)
-                } else {
-                    None
-                };
-                self.give_keys(tab_to(from, self.show_categories, back));
-                crate::chrome::show_cues(&ctx);
-            }
-        }
 
-        // Toolbar — full labels (IDM truncates "Delete Co...", "Start Qu...": user decision).
+        // Commands in the order they appear on the toolbar.
         let picked = self.chosen(None);
         let running = picked.iter().any(|i| i.live.is_some());
         let resumable = picked.iter().any(|i| i.can_start());

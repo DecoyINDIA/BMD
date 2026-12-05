@@ -11,10 +11,11 @@ import java.net.URI
 import org.json.JSONTokener
 
 internal object InstagramReel {
-    const val unavailable = "Instagram did not provide a downloadable video for this Reel. Check that the Reel is public and can be opened without signing in."
+    private const val unavailable = "Instagram did not provide a downloadable video for this Reel."
     private val reelPath = Regex("""/(?:[A-Za-z0-9_.]+/)?reels?/([A-Za-z0-9_-]{1,40})/?""")
     private val videoField = Regex(""""video_url"\s*:\s*("(?:\\.|[^"\\])*")""")
     private val embeddedVideoField = Regex("""\\"video_url\\"\s*:\s*\\"(.*?)\\"""")
+    private val embedCopyrightBlock = Regex("""(?:\\)?"copyright_blocked(?:\\)?"\s*:\s*true(?=\s*[,}])""")
     private const val maxPageBytes = 4 * 1024 * 1024
 
     fun shortcode(source: ParsedSource): String? {
@@ -22,12 +23,19 @@ internal object InstagramReel {
         return reelPath.matchEntire(URI(source.url).rawPath.orEmpty())?.groupValues?.get(1)
     }
 
-    fun videoUrl(page: String): String? {
+    fun videoUrl(page: String): String {
         val plain = videoField.findAll(page).map { it.groupValues[1] }
         val embedded = embeddedVideoField.findAll(page).mapNotNull {
             decodeString("\"" + it.groupValues[1] + "\"")?.let { encoded -> "\"$encoded\"" }
         }
         return (plain + embedded).mapNotNull(::decodeString).firstOrNull(::isVideoUrl)
+            ?: throw BmdUiException(
+                if (embedCopyrightBlock.containsMatchIn(page)) {
+                    "Instagram restricts playback of this Reel in public embeds for copyright reasons."
+                } else {
+                    unavailable
+                }
+            )
     }
 
     private fun decodeString(value: String): String? =
@@ -79,7 +87,7 @@ internal object InstagramReel {
                 }
                 bytes.toString(Charsets.UTF_8.name())
             }
-            val url = videoUrl(page) ?: throw BmdUiException(unavailable)
+            val url = videoUrl(page)
             if (!hasMp4Header(url, lease)) throw BmdUiException(unavailable)
             return url
         } catch (_: IOException) {

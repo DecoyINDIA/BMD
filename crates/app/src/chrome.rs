@@ -1869,30 +1869,22 @@ fn popup_level<C: Clone>(
 #[derive(Debug, PartialEq)]
 pub enum ToolbarEvent {
     Click(usize),
-    /// A drop-down button's arrow: its menu opens at this point (button left, y 87).
+    /// A drop-down button's arrow: its menu opens at the button's leading edge.
     Drop(usize, Pos2),
     /// The toolbar takes the keys at this button: the arrows, Home or End moved them there, or
     /// a screen reader moved its focus there (#1190).
     Keys(usize),
 }
 
-/// Paint the etch (y 20, 21) and the toolbar band (y 22–91).
-/// Client y where the panes (Categories, list) start: below the toolbar band, in both modes.
+const TOOLBAR_H: f32 = 44.0;
+
+/// Client y where the panes (Categories, list) start, relative to the menu bar.
 pub fn pane_top() -> f32 {
-    if crate::theme::emerald_workspace() {
-        62.0
-    } else {
-        70.0
-    }
+    TOOLBAR_H
 }
 
-/// The main toolbar: `buttons` (icon, English label, enabled), and `keys`, the button that has
-/// the keys while the toolbar has them (Tab reaches it: #1190). With the keys, Left / Right
-/// (mirrored right to left), Home and End move along the buttons, greyed ones too (a screen
-/// reader says they are unavailable); Enter or Space presses the button; Down, Alt+Down or F4
-/// opens a drop-down button's menu. A thin focus ring shows the button once the keyboard is in
-/// use, the one every control has. For screen readers it is a toolbar of named buttons they
-/// can focus and press.
+/// The main toolbar. Tab reaches it, the arrow keys move among its named buttons, and
+/// Down, Alt+Down or F4 opens a split button's menu.
 pub fn toolbar(
     ui: &mut Ui,
     o: Pos2,
@@ -1900,107 +1892,80 @@ pub fn toolbar(
     buttons: &[(Icon, &str, bool)],
     keys: Option<usize>,
 ) -> Option<ToolbarEvent> {
+    const GUTTER: f32 = 8.0;
+    const GROUP_GAP: f32 = 6.0;
+    const BUTTON: f32 = 40.0;
+    const SPLIT: f32 = 22.0;
+    const ICON: f32 = 20.0;
+    const LABEL_GAP: f32 = 6.0;
+    const PAD: f32 = 6.0;
+
     let p = ui.painter().clone();
-    let top = o.y + MENU_H;
     let c = crate::theme::colors();
     let emerald = crate::theme::emerald_workspace();
-    // The etched line over the toolbar; none over the animated backdrop (BMD's look draws it
-    // in the canvas colour, a stripe across the clouds).
-    if !crate::backdrop::active() {
-        fill(&p, o.x, top, o.x + width - 1.0, top, c.toolbar_line);
-        fill(
-            &p,
-            o.x,
-            top + 1.0,
-            o.x + width - 1.0,
-            top + 1.0,
-            c.toolbar_line_light,
-        );
-    }
-    // Both modes (light-main.md; dark changes only colours): Tahoma labels, 66 px buttons, a
-    // 68 px band.
-    let (font, base_w, band_h) = if emerald {
-        (winui::segoe(), 40.0f32, 60.0)
+    let font = if emerald {
+        winui::segoe()
     } else {
-        (winui::tahoma(), 66.0f32, 68.0)
+        winui::tahoma()
     };
-    let band = Rect::from_min_size(pos2(o.x, top + 2.0), vec2(width, band_h));
+    let band = Rect::from_min_size(o + vec2(0.0, MENU_H), vec2(width, TOOLBAR_H));
     if !crate::backdrop::active() {
         p.rect_filled(band, 0.0, WINDOW_BG());
     }
-    // Emerald: the menu bar and the toolbar are one band on the canvas, one hairline under it
-    // where the panes begin.
-    if emerald {
-        let y = band.bottom() - 1.0;
-        fill(&p, o.x, y, o.x + width - 1.0, y, c.header_line);
-    }
-    let gutter = if emerald { 12.0 } else { 0.0 };
-    let mut x = o.x + gutter;
-    let menu_y = if emerald {
-        band.bottom() - 7.0
-    } else {
-        o.y + 85.0
-    };
-    let mut event = None;
-    let is_dropdown =
-        |icon: &Icon| matches!(icon, Icon::StartQueue | Icon::StopQueue | Icon::AddTorrent);
-    // A toolbar wider than the window (long translations): the longest labels give way first,
-    // cut with "..." and whole on hover, so every button stays on screen.
-    let mut natural: Vec<(f32, f32)> = buttons
-        .iter()
-        .map(|(icon, label, _)| {
-            let ext = text_width_font(&p, font.clone(), crate::i18n::tc("toolbar", label)).round();
-            let icon_space = if emerald && *icon == Icon::AddUrl {
-                18.0
-            } else {
-                0.0
-            };
-            (ext + icon_space, if is_dropdown(icon) { 15.0 } else { 0.0 })
-        })
-        .collect();
+    let bottom = band.bottom() - 1.0;
+    fill(&p, o.x, bottom, o.x + width - 1.0, bottom, c.header_line);
+
+    let is_dropdown = |icon| matches!(icon, Icon::StartQueue | Icon::StopQueue | Icon::AddTorrent);
     let starts_group = |icon| {
         matches!(
             icon,
             Icon::Resume | Icon::Delete | Icon::StartQueue | Icon::Scheduler
         )
     };
-    let group_gap = 10.0;
-    let groups = buttons
+    let mut room = width - 2.0 * GUTTER;
+    let mut layout: Vec<_> = buttons
         .iter()
-        .filter(|(icon, ..)| starts_group(*icon))
-        .count();
-    let available = width
-        - 2.0 * gutter
-        - if emerald {
-            group_gap * groups as f32
-        } else {
-            0.0
-        };
-    let primary_width = emerald
-        .then(|| buttons.iter().position(|(icon, ..)| *icon == Icon::AddUrl))
-        .flatten()
-        .map(|i| {
-            let minimum =
-                base_w * buttons.len() as f32 + natural.iter().map(|(_, split)| split).sum::<f32>();
-            let w = (natural[i].0 + 12.0)
-                .clamp(base_w, 140.0)
-                .min((available - minimum + base_w).max(base_w));
-            // The primary action gets the label space first. Treat its extra width as fixed,
-            // like a split arrow, while measuring the remaining labels.
-            natural[i] = (0.0, w - base_w);
-            w
-        });
-    let cap = label_cap(&natural, base_w, available);
-    // Emerald: when the labels don't all fit, every button but the primary one shows its icon
-    // alone (the whole label on hover), one even row rather than some cut and some whole.
-    let all_icons = emerald;
-    // For screen readers (#1190: the buttons weren't there at all): a toolbar, named as View's
-    // menu item names it, its buttons inside it.
-    let bar = ui.interact(
-        winui::rect(band),
-        egui::Id::unique("toolbar"),
-        egui::Sense::hover(),
-    );
+        .enumerate()
+        .map(|(i, &(icon, label, _))| {
+            let label = crate::i18n::tc("toolbar", label);
+            let gap = if i > 0 && starts_group(icon) {
+                GROUP_GAP
+            } else {
+                0.0
+            };
+            let split = if is_dropdown(icon) { SPLIT } else { 0.0 };
+            room -= gap + BUTTON + split;
+            (label, gap, split, BUTTON)
+        })
+        .collect();
+    // Reserve all click targets first. Give Add URL first claim on label space, then
+    // reveal whole labels for common actions in order of priority.
+    for icon in [
+        Icon::AddUrl,
+        Icon::Resume,
+        Icon::Stop,
+        Icon::AddTorrent,
+        Icon::Options,
+    ] {
+        if let Some(i) = buttons.iter().position(|b| b.0 == icon) {
+            let (label, _, _, bw) = &mut layout[i];
+            let extra =
+                (text_width_font(&p, font.clone(), label).ceil() + ICON + LABEL_GAP + 2.0 * PAD
+                    - BUTTON)
+                    .max(0.0);
+            let given = if icon == Icon::AddUrl {
+                extra.min(room.max(0.0))
+            } else if extra <= room {
+                extra
+            } else {
+                0.0
+            };
+            *bw += given;
+            room -= given;
+        }
+    }
+
+    let bar = ui.interact(band, egui::Id::unique("toolbar"), egui::Sense::hover());
     winui::expose(
         &bar,
         egui::Role::Toolbar,
@@ -2010,71 +1975,32 @@ pub fn toolbar(
     );
     ui.ctx()
         .accesskit_node_builder(bar.id, |n| n.set_author_id("toolbar"));
-    if winui::focus_target(ui.ctx(), bar.id) {
-        event = Some(ToolbarEvent::Keys(keys.unwrap_or(0)));
-    }
+    let mut event =
+        winui::focus_target(ui.ctx(), bar.id).then(|| ToolbarEvent::Keys(keys.unwrap_or(0)));
     let bar_ui = ui.new_child(egui::UiBuilder::new().accessibility_parent(bar.id));
-    let keys = keys.map(|k| k.min(buttons.len().saturating_sub(1)));
-    // Each button's leading x, for its drop-down menu opened from the keys.
-    let mut lefts = Vec::with_capacity(buttons.len());
-    for (i, (icon, label, enabled)) in buttons.iter().enumerate() {
-        if emerald && starts_group(*icon) {
-            if *icon == Icon::Scheduler {
-                let end_group_width = base_w * (buttons.len() - i) as f32;
-                x = x.max(o.x + width - gutter - end_group_width - group_gap);
-            }
-            let center = band.center().y;
-            fill(
-                &p,
-                x + 4.0,
-                center - 11.0,
-                x + 4.0,
-                center + 11.0,
-                c.header_line,
-            );
-            x += group_gap;
+    let keys = keys
+        .filter(|_| !buttons.is_empty())
+        .map(|k| k.min(buttons.len() - 1));
+    let radius = crate::theme::metrics().button_radius;
+    let mid = band.center().y;
+    let mut x = o.x + GUTTER;
+    let mut key_anchor = band.left_bottom();
+    for (i, (&(icon, _, enabled), (full, gap, split, bw))) in buttons.iter().zip(layout).enumerate()
+    {
+        if gap > 0.0 {
+            let edge = winui::mx(x + gap / 2.0);
+            fill(&p, edge, mid - 10.0, edge, mid + 9.0, c.header_line);
+            x += gap;
         }
-        lefts.push(x);
-        let full = crate::i18n::tc("toolbar", label);
-        let dropdown = is_dropdown(icon);
-        // IDM's buttons are 66 px; ours grow only when a full label needs it (user
-        // decision), up to the cap that keeps the toolbar inside the window.
-        let primary = emerald && *icon == Icon::AddUrl;
-        let icon_space = if primary { 18.0 } else { 0.0 };
-        let padding = 12.0 + icon_space;
-        let bw = if primary {
-            primary_width.unwrap_or(base_w)
-        } else if all_icons {
-            base_w
-        } else {
-            base_w.max((natural[i].0 + 12.0).min(cap))
-        };
-        let cut =
-            all_icons && !primary || text_width_font(&p, font.clone(), full).round() + padding > bw;
-        // Emerald: a label that doesn't fit goes, its icon centred, the whole label on hover
-        // (no "Delet..." or "Sched..."); the primary action keeps its words, cut if it must.
-        let icon_only = cut && emerald && !primary;
-        let shown = if icon_only {
-            String::new()
-        } else if cut {
-            winui::ellipsize(&p, &font, full, bw - padding)
-        } else {
-            full.to_owned()
-        };
-        let label = &shown;
-        let ext = text_width_font(&p, font.clone(), label).round();
-        let total = bw + if dropdown { 15.0 } else { 0.0 };
-        // Laid out in English from the leading edge; each part made where it is on screen (the
-        // first button at the right in RTL, a drop-down's arrow after its button).
-        let rc = winui::rect(Rect::from_min_size(
-            pos2(x, band.top()),
-            vec2(total, band_h),
-        ));
-        let resp = bar_ui.interact(rc, egui::Id::unique(("tb", i)), winui::pointer_only());
-        let resp = if cut { resp.on_hover_text(full) } else { resp };
-        // A button named as its whole label, greyed or not; a drop-down's arrow is its Expand
-        // (its menu); a screen reader can move its focus to it (the toolbar takes the keys).
-        winui::expose(&resp, egui::Role::Button, full, *enabled, None);
+        let dropdown = split > 0.0;
+        let primary = icon == Icon::AddUrl;
+        let anchor = pos2(winui::mx(x), band.bottom());
+        let control = Rect::from_min_size(pos2(x, mid - BUTTON / 2.0), vec2(bw + split, BUTTON));
+        let rc = winui::rect(control);
+        let resp = bar_ui
+            .interact(rc, egui::Id::unique(("tb", i)), winui::pointer_only())
+            .on_hover_text(full);
+        winui::expose(&resp, egui::Role::Button, full, enabled, None);
         if dropdown {
             use egui::accesskit::{Action, HasPopup};
             ui.ctx().accesskit_node_builder(resp.id, |n| {
@@ -2082,218 +2008,101 @@ pub fn toolbar(
                 n.add_action(Action::Expand);
             });
             if ui.input(|inp| inp.has_accesskit_action_request(resp.id, Action::Expand)) {
-                event = Some(ToolbarEvent::Drop(i, pos2(winui::mx(x), menu_y)));
+                event = Some(ToolbarEvent::Drop(i, anchor));
             }
         }
         if winui::focus_target(ui.ctx(), resp.id) {
             event = Some(ToolbarEvent::Keys(i));
         }
+
         let past_button = |q: Pos2| winui::mx(q.x) >= x + bw;
-        if emerald {
-            let state = winui::State::of(&resp, *enabled);
-            let face = if primary {
-                Some(match state {
-                    winui::State::Pressed => c.button_accent_pressed,
-                    winui::State::Hot => c.button_accent_hot,
-                    _ => c.button_accent,
-                })
-            } else {
-                None
-            };
-            let radius = crate::theme::metrics().button_radius;
-            let inset = 10.0;
-            let button = winui::rect(Rect::from_min_size(
-                pos2(x + 2.0, band.top() + inset),
-                vec2(total - 4.0, band_h - 2.0 * inset),
-            ));
-            if primary {
-                let face = face.unwrap_or(c.button_accent);
-                p.rect_filled(button, radius, face);
-            } else {
-                let hot = ui.ctx().animate_bool_with_time(
-                    resp.id.with("hot"),
-                    *enabled && resp.hovered(),
-                    0.12,
-                );
-                let face = match state {
-                    winui::State::Pressed => Some(c.subtle_pressed),
-                    _ if hot > 0.0 => Some(c.subtle_hot.gamma_multiply(hot)),
-                    _ => None,
-                };
-                if let Some(face) = face {
-                    p.rect_filled(button, radius, face);
-                }
-            }
-        } else if *enabled && resp.hovered() {
-            // Hover (IDM 6.42, captured 2026-10-30): the button's own width, from the band's top,
-            // square. Dark: a flat #33414d. Light: Windows' hot button, #e5f3ff with a 1 px
-            // #cce8ff border. As much room under the label as above the icon (user request
-            // 2026-11-01: IDM's 61 px left the label on the bottom edge): 65 tall, inside the
-            // band. Beyond IDM (which lights only the button part, user
-            // request 2026-10-29): a drop-down is a split button — the part under the pointer is
-            // lit (pressed while the mouse is down), the other part faintly, a 1 px divider between.
-            let h = 65.0;
-            let (hot_c, faint_c, down_c, edge_c, border_c) = (
-                c.toolbar_hot,
-                c.toolbar_hot_faint,
-                c.toolbar_pressed,
-                c.toolbar_hot_edge,
-                c.toolbar_hot_border,
-            );
-            let on_arrow = dropdown && resp.hover_pos().is_some_and(past_button);
-            let down = resp.is_pointer_button_down_on();
-            let main = winui::rect(Rect::from_min_size(pos2(x, band.top()), vec2(bw, h)));
-            // The arrow part starts on the button's last column: their borders share one line.
-            let arrow = winui::rect(Rect::from_min_size(
-                pos2(x + bw - 1.0, band.top()),
-                vec2(total - bw + 1.0, h),
-            ));
-            let lit = |r: Rect, under: bool| {
-                let c = match (under, down) {
-                    (true, true) => down_c,
-                    (true, false) => hot_c,
-                    (false, _) => faint_c,
-                };
-                p.rect_filled(r, 0.0, c);
-                // None in the dark look (a transparent border isn't drawn).
-                p.rect_stroke(
-                    r,
-                    0.0,
-                    egui::Stroke::new(1.0, border_c),
-                    egui::StrokeKind::Inside,
-                );
-            };
-            lit(main, !on_arrow);
-            if dropdown {
-                lit(arrow, on_arrow);
-                // The divider: the parts' shared edge, one line.
-                winui::fill_l(
-                    &p,
-                    x + bw - 1.0,
-                    band.top(),
-                    x + bw - 1.0,
-                    band.top() + h - 1.0,
-                    edge_c,
-                );
-            }
-        }
-        let cx = x + bw / 2.0;
-        let (icon_y, size, ly) = if icon_only {
-            (band.center().y, 22.0, top + 53.0)
-        } else if emerald {
-            (top + 28.0, 22.0, top + 53.0)
-        } else {
-            (top + 25.5, 32.0, top + 58.0)
-        };
-        let mut lx = x + ((bw - ext + icon_space) / 2.0).floor();
-        if dropdown {
-            lx += 1.0;
-        }
-        let primary_ink = c.button_accent_text;
+        let hot_arrow = dropdown && resp.hover_pos().is_some_and(past_button);
+        let state = winui::State::of(&resp, enabled || hot_arrow);
         if primary {
-            let center = pos2(winui::mx(lx - 10.0), band.center().y);
-            let stroke = Stroke::new(1.7, primary_ink);
+            let face = match state {
+                winui::State::Pressed => c.button_accent_pressed,
+                winui::State::Hot => c.button_accent_hot,
+                _ => c.button_accent,
+            };
+            p.rect_filled(rc.shrink(1.0), radius, face);
+        } else if let Some(face) = winui::subtle_fill(state, c) {
+            let part = if hot_arrow {
+                Rect::from_min_max(pos2(x + bw, control.top()), control.max)
+            } else {
+                Rect::from_min_max(control.min, pos2(x + bw, control.bottom()))
+            };
+            p.rect_filled(winui::rect(part).shrink(1.0), radius, face);
+        }
+
+        let label = if bw > BUTTON {
+            winui::ellipsize(&p, &font, full, bw - ICON - LABEL_GAP - 2.0 * PAD)
+        } else {
+            String::new()
+        };
+        let label_width = text_width_font(&p, font.clone(), &label);
+        let text_space = if label.is_empty() {
+            0.0
+        } else {
+            LABEL_GAP + label_width
+        };
+        let icon_x = x + (bw - text_space) / 2.0;
+        let ink = if primary {
+            c.button_accent_text
+        } else if enabled {
+            TEXT()
+        } else {
+            TB_DISABLED()
+        };
+        if primary && emerald {
+            let center = pos2(winui::mx(icon_x), mid);
             for axis in [vec2(4.0, 0.0), vec2(0.0, 4.0)] {
-                p.line_segment([center - axis, center + axis], stroke);
+                p.line_segment([center - axis, center + axis], Stroke::new(1.7, ink));
             }
         } else {
-            let icon_rect = Rect::from_center_size(pos2(cx, icon_y), vec2(size, size));
-            icon.image(*enabled).paint_at(ui, winui::rect(icon_rect));
+            let icon_rect = Rect::from_center_size(pos2(icon_x, mid), vec2(ICON, ICON));
+            icon.image(enabled).paint_at(ui, winui::rect(icon_rect));
         }
-        text_font(
-            &p,
-            font.clone(),
-            lx,
-            if primary {
-                winui::baseline_in(band.top(), band_h)
-            } else {
-                ly
-            },
-            label,
-            if primary {
-                primary_ink
-            } else if *enabled {
-                TEXT()
-            } else {
-                TB_DISABLED()
-            },
-        );
+        if !label.is_empty() {
+            text_font(
+                &p,
+                font.clone(),
+                icon_x + ICON / 2.0 + LABEL_GAP,
+                winui::baseline_in(control.top(), BUTTON),
+                &label,
+                ink,
+            );
+        }
         if dropdown {
-            let ax = x + bw + 4.0;
-            let ay = if emerald {
-                band.center().y - 2.0
-            } else {
-                top + 31.0
-            };
-            // The split's divider at rest (user choice 2026-10-29, "B"): a classic etched
-            // toolbar separator — a shadow line and a highlight beside it — 24 px tall, centred
-            // on the arrow; the hover draws the full divider instead.
-            // Emerald: the split shows only under the pointer; at rest the arrow sits beside its
-            // button as one control.
-            if emerald {
-                if resp.hovered() {
-                    let mid = band.center().y;
-                    fill(&p, x + bw, mid - 9.0, x + bw, mid + 9.0, c.toolbar_hot_edge);
-                }
-            } else if !(*enabled && resp.hovered()) {
-                let (shadow, light) = (c.toolbar_split_shadow, c.toolbar_split_light);
-                let (y0, y1) = (ay - 10.0, ay + 13.0);
-                winui::fill_l(&p, x + bw - 1.0, y0, x + bw - 1.0, y1, shadow);
-                winui::fill_l(&p, x + bw, y0, x + bw, y1, light);
-            }
-            if emerald {
-                // A thin chevron, as a pop-up button's.
-                let ink = Stroke::new(1.4, TB_ARROW());
-                let tip = pos2(winui::mx(ax + 3.0), ay + 3.0);
-                for dx in [-3.5f32, 3.5] {
-                    p.line_segment([tip + vec2(dx, -3.0), tip], ink);
-                }
-            } else {
-                for (row, half) in [3.0f32, 2.0, 1.0, 0.0].iter().enumerate() {
-                    winui::fill_l(
-                        &p,
-                        ax + 3.0 - half,
-                        ay + row as f32,
-                        ax + 3.0 + half,
-                        ay + row as f32,
-                        TB_ARROW(),
-                    );
-                }
+            let divider = winui::mx(x + bw);
+            fill(&p, divider, mid - 8.0, divider, mid + 7.0, c.header_line);
+            let tip = pos2(winui::mx(x + bw + split / 2.0), mid + 2.0);
+            for dx in [-3.0, 3.0] {
+                p.line_segment([tip + vec2(dx, -3.0), tip], Stroke::new(1.4, TB_ARROW()));
             }
         }
-        // No right-click menu: it would offer toolbar looks (sizes, styles) and only one is
-        // built.
-        // Not a `let` inside the `if`: in a let-chain `&&` ends the binding, so the pointer test
-        // became a condition of its own and only the arrow part ever clicked (0.2.3).
-        let on_arrow = dropdown && resp.interact_pointer_pos().is_some_and(past_button);
-        // The arrow is a button of its own (a split button): its menu lists every queue, so it
-        // works while the main one's button is greyed.
-        if resp.clicked() && (*enabled || on_arrow) {
-            // The drop-down menu's top-left is the button's left edge at client y 85; in RTL its
-            // top-right at the button's right edge.
-            event = Some(if on_arrow {
-                ToolbarEvent::Drop(i, pos2(winui::mx(x), menu_y))
-            } else {
-                ToolbarEvent::Click(i)
-            });
+
+        // The split opens its menu even when the main command is unavailable.
+        if resp.clicked() {
+            if dropdown && resp.interact_pointer_pos().is_some_and(past_button) {
+                event = Some(ToolbarEvent::Drop(i, anchor));
+            } else if enabled {
+                event = Some(ToolbarEvent::Click(i));
+            }
         }
-        // The button with the keys: what a screen reader says has the focus, and the focus ring
-        // every control shows, inside the square its hover lights, only once the keyboard is in
-        // use (winui::focus_ring).
         if keys == Some(i) {
+            key_anchor = anchor;
             winui::keys_with(ui.ctx(), resp.id);
-            let square = Rect::from_min_size(pos2(x, band.top()), vec2(total, 65.0));
-            winui::focus_ring(&p, winui::rect(square.shrink(3.0)));
+            winui::focus_ring_round(&p, rc.shrink(2.0), radius);
         }
-        x += total;
+        x += bw + split;
     }
     if let Some(k) = keys
         && event.is_none()
     {
-        let enabled = buttons.get(k).is_some_and(|b| b.2);
-        let dropdown = buttons.get(k).is_some_and(|b| is_dropdown(&b.0));
-        let at = pos2(winui::mx(lefts.get(k).copied().unwrap_or(o.x)), menu_y);
-        event = ui.input_mut(|i| toolbar_keys(i, k, buttons.len(), enabled, dropdown, at));
+        let (icon, _, enabled) = buttons[k];
+        event = ui.input_mut(|i| {
+            toolbar_keys(i, k, buttons.len(), enabled, is_dropdown(icon), key_anchor)
+        });
     }
     event
 }
@@ -2334,51 +2143,6 @@ fn toolbar_keys(
         Some(ToolbarEvent::Click(k))
     } else {
         None
-    }
-}
-
-/// The widest a toolbar button may grow for its label so that all of them fit in `width`:
-/// unlimited when they fit whole; else the largest cap at which they do (never under `base_w`).
-/// `buttons`: each label's width and its drop-down arrow's.
-fn label_cap(buttons: &[(f32, f32)], base_w: f32, width: f32) -> f32 {
-    let total = |cap: f32| -> f32 {
-        buttons
-            .iter()
-            .map(|(ext, drop)| base_w.max((ext + 12.0).min(cap)) + drop)
-            .sum()
-    };
-    if total(f32::INFINITY) <= width {
-        return f32::INFINITY;
-    }
-    let (mut lo, mut hi) = (
-        base_w,
-        buttons.iter().map(|b| b.0 + 12.0).fold(base_w, f32::max),
-    );
-    for _ in 0..30 {
-        let mid = (lo + hi) / 2.0;
-        if total(mid) <= width {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    lo.floor()
-}
-
-#[cfg(test)]
-mod label_cap_tests {
-    #[test]
-    fn labels_give_way_only_when_the_toolbar_is_too_wide() {
-        let b = [(40.0, 0.0), (200.0, 15.0), (300.0, 0.0)];
-        // Room for all: no cap.
-        assert!(super::label_cap(&b, 70.0, 1000.0).is_infinite());
-        // Too wide: the cap brings it inside, and the short label keeps its button.
-        let cap = super::label_cap(&b, 70.0, 450.0);
-        let total: f32 = b
-            .iter()
-            .map(|(e, d)| 70f32.max((e + 12.0).min(cap)) + d)
-            .sum();
-        assert!(total <= 450.0 && cap >= 70.0, "{cap} {total}");
     }
 }
 
