@@ -235,22 +235,17 @@ impl Glide {
             let u = self.part(now);
             let at = |from: f64, to: u64| from + (to as f64 - from) * u;
             let drawn = at(self.from_done, self.done);
-            let drawn_segments: Vec<(u64, f64)> = self
-                .segments
-                .iter()
-                .zip(&self.from_segments)
-                .map(|(&(start, d), &from)| (start, at(from, d)))
-                .collect();
+            // Index by start so a download with many segments only needs one pass over the
+            // old map. Some video maps can repeat a start, so keep the first match.
+            let mut drawn_segments = std::collections::HashMap::with_capacity(self.segments.len());
+            for (&(start, d), &from) in self.segments.iter().zip(&self.from_segments) {
+                drawn_segments.entry(start).or_insert_with(|| at(from, d));
+            }
             // A segment that comes (a connection split one) grows from nothing, as the bar's
             // part of it does: the map's segments together stay what the bar shows.
             self.from_segments = segments
                 .iter()
-                .map(|&(start, d)| {
-                    drawn_segments
-                        .iter()
-                        .find(|(s, _)| *s == start)
-                        .map_or(0.0, |&(_, x)| x.min(d as f64))
-                })
+                .map(|&(start, d)| drawn_segments.get(&start).map_or(0.0, |&x| x.min(d as f64)))
                 .collect();
             let done_f = done as f64;
             self.from_done = drawn.min(done_f);
@@ -2794,6 +2789,20 @@ mod glide_tests {
                 assert!(*shown <= *real as f64 + 1e-6);
             }
             now += 0.04;
+        }
+    }
+
+    #[test]
+    fn a_large_segment_map_keeps_progress_across_a_split() {
+        let mut g = Glide::default();
+        let mut segments: Vec<_> = (0..100_000).map(|i| (i * 1024, 64)).collect();
+        g.step(0.0, 6_400_000, &segments, false);
+        segments.insert(1, (512, 32));
+        let drawn = g.step(0.25, 6_400_032, &segments, false);
+        assert_eq!(drawn.segments.len(), segments.len());
+        for (&(start, done), &(expected_start, _)) in drawn.segments.iter().zip(&segments) {
+            assert_eq!(start, expected_start);
+            assert_eq!(done, if start == 512 { 0.0 } else { 64.0 });
         }
     }
 
