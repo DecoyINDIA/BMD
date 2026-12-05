@@ -5,6 +5,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+## [1.2.6] - 2026-12-05
+
 ### Fixed
 
 - **Desktop:** Large downloads no longer stall and slow the whole computer. Since 1.2.3 a download could open thousands of connections at once (one per 64 KB of the file); it now uses up to 32, as before. A download already cut into thousands of pieces resumes without them, and the progress window stays responsive however many pieces a download has.

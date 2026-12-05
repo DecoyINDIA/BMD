@@ -374,14 +374,14 @@ Next up in [`ROADMAP.md`](ROADMAP.md): Orca screen-reader & Flatpak native-messa
 
 ## 15 · Download Center
 
-BMD **1.2.5** · [Release notes](https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.5) · [Xolver Downloads](https://xolver.in/downloads/?product=bmd)
+BMD **1.2.6** · [Release notes](https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.6) · [Xolver Downloads](https://xolver.in/downloads/?product=bmd)
 
 | Platform | Download |
 | :--- | :--- |
-| Windows 10 / 11, x64 | [Windows installer](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/BMD-1.2.5-setup.exe) (unsigned) |
+| Windows 10 / 11, x64 | [Windows installer](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/BMD-1.2.6-setup.exe) (unsigned) |
 | Android 8.0+, ARM64 or x86_64 | [Signed Android APK](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/BMD-1.2.5-android-signed.apk) |
 
-Verify the downloaded file with the [SHA-256 manifest](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/SHA256SUMS.txt). See the [server guide](docs/server.md) for Docker and headless use.
+Verify downloads with the SHA-256 manifest for [1.2.6](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.6/SHA256SUMS.txt) or [Android 1.2.5](https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/SHA256SUMS.txt). See the [server guide](docs/server.md) for Docker and headless use.
 
 ---
 
