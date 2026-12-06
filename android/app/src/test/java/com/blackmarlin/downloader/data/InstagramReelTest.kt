@@ -12,7 +12,7 @@ class InstagramReelTest {
         val error = assertThrows(BmdUiException::class.java) { InstagramReel.videoUrl(page) }
 
         assertEquals(
-            "Instagram restricts playback of this Reel in public embeds for copyright reasons.",
+            "Instagram only lets this Reel play inside its own app, for copyright reasons such as licensed music.",
             error.userMessage,
         )
     }

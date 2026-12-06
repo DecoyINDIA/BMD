@@ -31,7 +31,7 @@ internal object InstagramReel {
         return (plain + embedded).mapNotNull(::decodeString).firstOrNull(::isVideoUrl)
             ?: throw BmdUiException(
                 if (embedCopyrightBlock.containsMatchIn(page)) {
-                    "Instagram restricts playback of this Reel in public embeds for copyright reasons."
+                    "Instagram only lets this Reel play inside its own app, for copyright reasons such as licensed music."
                 } else {
                     unavailable
                 }
