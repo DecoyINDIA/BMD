@@ -2,14 +2,14 @@
   "schema_version": 1,
   "repository": "DecoyINDIA/BMD",
   "tracking_started_at": "2026-11-26T16:20:48Z",
-  "last_updated_at": "2026-12-06T20:11:39Z",
-  "last_successful_api_sync_at": "2026-12-06T20:11:39Z",
+  "last_updated_at": "2026-12-07T07:21:58Z",
+  "last_successful_api_sync_at": "2026-12-07T07:21:58Z",
   "api_status": "ok",
   "api_error": null,
   "rate_limit": {
     "remaining": 4997,
     "limit": 5000,
-    "reset_at": "2026-12-06T21:11:39Z"
+    "reset_at": "2026-12-07T08:21:58Z"
   },
   "classification_policy": {
     "product_downloads": "Installers, portable archives, Linux packages (.AppImage, .deb, .rpm, .tar.gz), experimental macOS .dmg, and browser extensions (.zip, .xpi). Zero double-counting.",
@@ -18,17 +18,17 @@
   "repo": {
     "stars": 0,
     "forks": 0,
-    "open_issues": 2,
+    "open_issues": 8,
     "watchers": 0,
     "contributors_count": 3,
     "default_branch": "main",
-    "pushed_at": "2026-12-06T16:05:47Z"
+    "pushed_at": "2026-12-07T02:44:51Z"
   },
   "summary": {
     "release_count": 8,
     "total_product_downloads": 109,
-    "total_auxiliary_downloads": 98,
-    "total_all_assets": 207,
+    "total_auxiliary_downloads": 100,
+    "total_all_assets": 209,
     "latest_release_tag": "v1.2.6",
     "latest_release_published_at": "2026-12-05T06:37:21Z",
     "latest_release_downloads": 29,
@@ -42,13 +42,13 @@
       "name": "Windows",
       "downloads": 67
     },
-    "daily_delta": 1,
+    "daily_delta": 0,
     "weekly_delta": 106,
     "monthly_delta": null,
     "delta_notes": {
-      "daily_delta": "Computed from 2026-12-05T20:10:46Z to 2026-12-06T20:11:39Z",
-      "weekly_delta": "Computed from 2026-11-29T06:44:08Z to 2026-12-06T20:11:39Z",
-      "monthly_delta": "Insufficient history (243h recorded; requires >= 30d since tracking started)"
+      "daily_delta": "Computed from 2026-12-06T06:50:58Z to 2026-12-07T07:21:58Z",
+      "weekly_delta": "Computed from 2026-11-29T20:14:22Z to 2026-12-07T07:21:58Z",
+      "monthly_delta": "Insufficient history (255h recorded; requires >= 30d since tracking started)"
     }
   },
   "platforms": [
@@ -57,35 +57,35 @@
       "downloads": 67,
       "category": "downloadable",
       "share_of_product_pct": 61.47,
-      "share_of_all_assets_pct": 32.37
+      "share_of_all_assets_pct": 32.06
     },
     {
       "name": "Linux",
       "downloads": 24,
       "category": "downloadable",
       "share_of_product_pct": 22.02,
-      "share_of_all_assets_pct": 11.59
+      "share_of_all_assets_pct": 11.48
     },
     {
       "name": "macOS (Experimental)",
       "downloads": 6,
       "category": "downloadable",
       "share_of_product_pct": 5.5,
-      "share_of_all_assets_pct": 2.9
+      "share_of_all_assets_pct": 2.87
     },
     {
       "name": "Browser Extensions",
       "downloads": 12,
       "category": "downloadable",
       "share_of_product_pct": 11.01,
-      "share_of_all_assets_pct": 5.8
+      "share_of_all_assets_pct": 5.74
     },
     {
       "name": "Other / Auxiliary",
-      "downloads": 98,
+      "downloads": 100,
       "category": "auxiliary",
       "share_of_product_pct": 0.0,
-      "share_of_all_assets_pct": 47.34
+      "share_of_all_assets_pct": 47.85
     }
   ],
   "releases": [
@@ -449,20 +449,20 @@
       "prerelease": false,
       "html_url": "https://github.com/DecoyINDIA/BMD/releases/tag/v1.2.5",
       "product_downloads": 25,
-      "auxiliary_downloads": 21,
-      "all_assets_downloads": 46,
+      "auxiliary_downloads": 23,
+      "all_assets_downloads": 48,
       "asset_count": 39,
       "platforms": {
         "Windows": 12,
         "Linux": 8,
         "macOS (Experimental)": 2,
         "Browser Extensions": 3,
-        "Other / Auxiliary": 21
+        "Other / Auxiliary": 23
       },
       "assets": [
         {
           "name": "BMD-1.2.5-android-signed.apk",
-          "download_count": 7,
+          "download_count": 9,
           "size": 19859904,
           "browser_download_url": "https://github.com/DecoyINDIA/BMD/releases/download/v1.2.5/BMD-1.2.5-android-signed.apk",
           "category": "auxiliary",
@@ -1927,6 +1927,31 @@
       "stars": 0,
       "forks": 0,
       "open_issues": 2,
+      "release_count": 8,
+      "per_release_product": {
+        "v1.2.6": 29,
+        "v1.2.5": 25,
+        "v1.2.4": 14,
+        "v1.2.3": 10,
+        "v1.2.2": 23,
+        "v1.2.1": 2,
+        "v1.2.0": 3,
+        "v1.0.0": 3
+      },
+      "per_platform_product": {
+        "Windows": 67,
+        "Linux": 24,
+        "macOS (Experimental)": 6,
+        "Browser Extensions": 12
+      }
+    },
+    {
+      "timestamp": "2026-12-07T07:21:58Z",
+      "total_product_downloads": 109,
+      "total_all_assets": 209,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 8,
       "release_count": 8,
       "per_release_product": {
         "v1.2.6": 29,
