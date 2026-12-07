@@ -92,7 +92,7 @@ windows = { version = "0.62", default-features = false, features = ["Win32_Graph
 
 # The notification-area icon and its menu (tray.rs).
 [target.'cfg(not(target_os = "linux"))'.dependencies]
-tray-icon = "0.26.1"
+tray-icon = "0.27.0"
 # Windows and macOS: the system's font for a script BMD's font lists don't name (theme.rs,
 # #1125). Linux asks fontconfig for any script already (`fc-match :charset=`).
 egui_system_font_provider.workspace = true
