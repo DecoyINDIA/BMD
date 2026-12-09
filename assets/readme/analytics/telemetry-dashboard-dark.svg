@@ -320,11 +320,11 @@
 <text x="522" y="399.5" class="t-mono" font-size="9.5" text-anchor="end" fill="#5B7A6D">3</text>
 <line x1="528" y1="348.0" x2="1048" y2="348.0" stroke="#1F3A30" stroke-width="1"/>
 <text x="522" y="351.5" class="t-mono" font-size="9.5" text-anchor="end" fill="#5B7A6D">109</text>
-<path d="M528.0,385.1 L549.7,385.1 L571.3,385.1 L593.0,385.1 L614.7,380.6 L636.3,370.6 L658.0,369.7 L679.7,369.7 L701.3,366.1 L723.0,396.0 L744.7,393.7 L766.3,378.8 L788.0,376.1 L809.7,375.6 L831.3,373.8 L853.0,373.4 L874.7,372.5 L896.3,350.7 L918.0,348.5 L939.7,348.0 L961.3,348.0 L983.0,348.0 L1004.7,348.0 L1026.3,348.0 L1048.0,348.0 L1048.0,396.0 L528.0,396.0 Z" fill="#80DBAD" opacity="0.18"/>
-<path d="M528.0,385.1 L549.7,385.1 L571.3,385.1 L593.0,385.1 L614.7,380.6 L636.3,370.6 L658.0,369.7 L679.7,369.7 L701.3,366.1 L723.0,396.0 L744.7,393.7 L766.3,378.8 L788.0,376.1 L809.7,375.6 L831.3,373.8 L853.0,373.4 L874.7,372.5 L896.3,350.7 L918.0,348.5 L939.7,348.0 L961.3,348.0 L983.0,348.0 L1004.7,348.0 L1026.3,348.0 L1048.0,348.0" fill="none" stroke="#55C99D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M528.0,385.1 L548.8,385.1 L569.6,385.1 L590.4,385.1 L611.2,380.6 L632.0,370.6 L652.8,369.7 L673.6,369.7 L694.4,366.1 L715.2,396.0 L736.0,393.7 L756.8,378.8 L777.6,376.1 L798.4,375.6 L819.2,373.8 L840.0,373.4 L860.8,372.5 L881.6,350.7 L902.4,348.5 L923.2,348.0 L944.0,348.0 L964.8,348.0 L985.6,348.0 L1006.4,348.0 L1027.2,348.0 L1048.0,348.0 L1048.0,396.0 L528.0,396.0 Z" fill="#80DBAD" opacity="0.18"/>
+<path d="M528.0,385.1 L548.8,385.1 L569.6,385.1 L590.4,385.1 L611.2,380.6 L632.0,370.6 L652.8,369.7 L673.6,369.7 L694.4,366.1 L715.2,396.0 L736.0,393.7 L756.8,378.8 L777.6,376.1 L798.4,375.6 L819.2,373.8 L840.0,373.4 L860.8,372.5 L881.6,350.7 L902.4,348.5 L923.2,348.0 L944.0,348.0 L964.8,348.0 L985.6,348.0 L1006.4,348.0 L1027.2,348.0 L1048.0,348.0" fill="none" stroke="#55C99D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="1048.0" cy="348.0" r="4" fill="#80DBAD" stroke="#0F1915" stroke-width="1.5"/>
-<text x="528" y="412" class="t-mono" font-size="9.5" fill="#5B7A6D">2026-11-26 (25 real samples)</text>
+<text x="528" y="412" class="t-mono" font-size="9.5" fill="#5B7A6D">2026-11-26 (26 real samples)</text>
 <text x="1048" y="412" class="t-mono" font-size="9.5" text-anchor="end" fill="#5B7A6D">2026-12-09</text>
 <text x="36" y="464" class="t-mono" font-size="10.5" fill="#5B7A6D">Source: data/analytics/downloads.json  ·  GPL-3.0</text>
-<text x="1084" y="464" class="t-mono" font-size="10.5" text-anchor="end" fill="#5B7A6D">Updated every 6h  ·  Last synced 2026-12-09 03:35 UTC</text>
+<text x="1084" y="464" class="t-mono" font-size="10.5" text-anchor="end" fill="#5B7A6D">Updated every 6h  ·  Last synced 2026-12-09 20:22 UTC</text>
 </svg>
