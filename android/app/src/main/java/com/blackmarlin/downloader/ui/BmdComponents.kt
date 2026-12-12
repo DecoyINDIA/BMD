@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.VideoFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -273,6 +274,9 @@ fun TransferRow(task: UiTask, selected: Boolean, selecting: Boolean, reducedMoti
                     Icon(Icons.Outlined.Pause, stringResource(R.string.content_pause_file, task.name, task.progressDescription()))
                 } else if (!selecting && TaskOperation.RESUME in task.permittedActions) IconButton({ onAction(TaskOperation.RESUME) }) {
                     Icon(Icons.Outlined.PlayArrow, stringResource(R.string.content_resume_file, task.name))
+                } else if (!selecting && TaskOperation.RETRY_SAVE in task.permittedActions) IconButton({ onAction(TaskOperation.RETRY_SAVE) }) {
+                    // A finished download that could not be saved yet: save it from the list.
+                    Icon(Icons.Outlined.Refresh, stringResource(R.string.content_retry_save_file, task.name))
                 }
             }
             ProgressSummary(task, reducedMotion, compact = true)
