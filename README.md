@@ -336,21 +336,21 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 <!-- BMD:ANALYTICS-TEXT:START -->
 | Metric | Value |
 | :--- | :--- |
-| **Product & Extension Downloads** | **110** (excludes 100 auxiliary files; zero double-counting) |
-| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 210 |
-| **Latest Release** | `v1.2.6` (30 product downloads · 2026-12-05) |
-| **Growth Windows** | 24h: +1 · 7d: +1 · 30d: pending |
+| **Product & Extension Downloads** | **115** (excludes 100 auxiliary files; zero double-counting) |
+| **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 215 |
+| **Latest Release** | `v1.2.6` (35 product downloads · 2026-12-05) |
+| **Growth Windows** | 24h: +6 · 7d: +6 · 30d: pending |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
-| **Last Synced** | `2026-12-16 23:53 UTC` · `api_status`: `ok (live GitHub API)` |
+| **Last Synced** | `2026-12-17 05:21 UTC` · `api_status`: `ok (live GitHub API)` |
 
 | Platform Bucket | Category | Downloads | Share (Product) | Share (All Assets) |
 | :--- | :--- | ---: | ---: | ---: |
-| Windows | Product | 68 | 61.8% | 32.4% |
-| Linux | Product | 24 | 21.8% | 11.4% |
-| macOS (Experimental) | Product | 6 | 5.5% | 2.9% |
-| Browser Extensions | Product | 12 | 10.9% | 5.7% |
-| Other / Auxiliary | Auxiliary | 100 | n/a | 47.6% |
+| Windows | Product | 70 | 60.9% | 32.6% |
+| Linux | Product | 24 | 20.9% | 11.2% |
+| macOS (Experimental) | Product | 6 | 5.2% | 2.8% |
+| Browser Extensions | Product | 15 | 13.0% | 7.0% |
+| Other / Auxiliary | Auxiliary | 100 | n/a | 46.5% |
 <!-- BMD:ANALYTICS-TEXT:END -->
 
 </details>
