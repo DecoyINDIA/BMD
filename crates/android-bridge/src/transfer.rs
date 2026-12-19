@@ -7,7 +7,7 @@ use crate::{
 use bmd_engine::{
     Destination, Download, Error, Options, Request,
     completion::{NetworkCompleteProof, NetworkCompletion, ReleaseNetwork},
-    download::State,
+    download::{MAX_CONNECTIONS, State},
 };
 use futures::FutureExt;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
@@ -259,7 +259,9 @@ async fn inner(
     let mut opts = Options {
         strict_http: true,
         buffer_budget: 8 * 1024 * 1024,
-        max_connections: spec.max_connections,
+        // A phone shares one network gateway; an older app build asked for "no limit"
+        // (i32::MAX), which the engine turned into 128 connections. Keep the engine's default.
+        max_connections: spec.max_connections.min(MAX_CONNECTIONS),
         proxy: gateway.proxy(),
         connect_timeout: Duration::from_secs(20),
         read_timeout: Duration::from_secs(30),
