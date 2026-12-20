@@ -342,7 +342,7 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 | **Growth Windows** | 24h: +0 · 7d: +6 · 30d: pending |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
-| **Last Synced** | `2026-12-20 04:28 UTC` · `api_status`: `ok (live GitHub API)` |
+| **Last Synced** | `2026-12-20 11:52 UTC` · `api_status`: `ok (live GitHub API)` |
 
 | Platform Bucket | Category | Downloads | Share (Product) | Share (All Assets) |
 | :--- | :--- | ---: | ---: | ---: |
