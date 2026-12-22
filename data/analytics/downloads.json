@@ -2,14 +2,14 @@
   "schema_version": 1,
   "repository": "DecoyINDIA/BMD",
   "tracking_started_at": "2026-11-26T16:20:48Z",
-  "last_updated_at": "2026-12-22T00:17:10Z",
-  "last_successful_api_sync_at": "2026-12-22T00:17:10Z",
+  "last_updated_at": "2026-12-22T13:45:55Z",
+  "last_successful_api_sync_at": "2026-12-22T13:45:55Z",
   "api_status": "ok",
   "api_error": null,
   "rate_limit": {
     "remaining": 4998,
     "limit": 5000,
-    "reset_at": "2026-12-22T01:17:11Z"
+    "reset_at": "2026-12-22T14:45:55Z"
   },
   "classification_policy": {
     "product_downloads": "Installers, portable archives, Linux packages (.AppImage, .deb, .rpm, .tar.gz), experimental macOS .dmg, and browser extensions (.zip, .xpi). Zero double-counting.",
@@ -22,7 +22,7 @@
     "watchers": 0,
     "contributors_count": 3,
     "default_branch": "main",
-    "pushed_at": "2026-12-21T14:44:02Z"
+    "pushed_at": "2026-12-22T00:17:47Z"
   },
   "summary": {
     "release_count": 8,
@@ -46,9 +46,9 @@
     "weekly_delta": 28,
     "monthly_delta": null,
     "delta_notes": {
-      "daily_delta": "Computed from 2026-12-20T21:20:08Z to 2026-12-22T00:17:10Z",
-      "weekly_delta": "Computed from 2026-12-14T07:33:41Z to 2026-12-22T00:17:10Z",
-      "monthly_delta": "Insufficient history (607h recorded; requires >= 30d since tracking started)"
+      "daily_delta": "Computed from 2026-12-21T04:53:44Z to 2026-12-22T13:45:55Z",
+      "weekly_delta": "Computed from 2026-12-15T09:52:48Z to 2026-12-22T13:45:55Z",
+      "monthly_delta": "Insufficient history (621h recorded; requires >= 30d since tracking started)"
     }
   },
   "platforms": [
@@ -2722,6 +2722,31 @@
     },
     {
       "timestamp": "2026-12-22T00:17:10Z",
+      "total_product_downloads": 137,
+      "total_all_assets": 256,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 9,
+      "release_count": 8,
+      "per_release_product": {
+        "v1.2.6": 57,
+        "v1.2.5": 25,
+        "v1.2.4": 14,
+        "v1.2.3": 10,
+        "v1.2.2": 23,
+        "v1.2.1": 2,
+        "v1.2.0": 3,
+        "v1.0.0": 3
+      },
+      "per_platform_product": {
+        "Windows": 79,
+        "Linux": 32,
+        "macOS (Experimental)": 8,
+        "Browser Extensions": 18
+      }
+    },
+    {
+      "timestamp": "2026-12-22T13:45:55Z",
       "total_product_downloads": 137,
       "total_all_assets": 256,
       "stars": 0,
