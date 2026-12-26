@@ -105,7 +105,10 @@ class TransferCoordinator internal constructor(
                 return@withContext null
             }
             try {
-                val count = if (isReel(task)) 1 else Int.MAX_VALUE
+                // The engine's default (4), as on the desktop. "No limit" (Int.MAX_VALUE) reached the
+                // engine as its 128-connection ceiling: a phone opened 128 sockets through one
+                // network gateway, and servers that limit connections per device refused or blocked them.
+                val count = if (isReel(task)) 1 else DEFAULT_CONNECTIONS
                 val claimed = task.copy(runGeneration = Math.addExact(task.runGeneration, 1), ownerSession = graph.session,
                     stage = "CONNECTING", errorCode = null, detail = "Connecting to the source.", speed = 0, updatedAt = System.currentTimeMillis())
                 val claimedRun = Run(claimed, false, count, lease, executorStopped)
@@ -483,6 +486,9 @@ class TransferCoordinator internal constructor(
     }
 
     companion object {
+        /** Connections a download opens: the engine's default (`bmd_engine::download::MAX_CONNECTIONS`). */
+        const val DEFAULT_CONNECTIONS = 4
+
         fun safeError(code: String): String = when (code) {
             "SOURCE_AUTH_REQUIRED" -> "The source requires a username, password or token. Enter it for this HTTPS origin."
             "SOURCE_FORBIDDEN_OR_EXPIRED" -> "The source denied access or the link expired. Check the link before changing credentials."

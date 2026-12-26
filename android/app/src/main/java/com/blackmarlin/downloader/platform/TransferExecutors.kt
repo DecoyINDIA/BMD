@@ -44,7 +44,9 @@ class TransferJobService : JobService() {
                 stopped.remove(key, stop)
             }
             // The user-initiated network job has ended before local hash/provider work begins.
-            if (outcome.localReady && !stop.get()) graph.db.tasks().task(id)?.let { graph.scheduler.scheduleLocal(it, false) }
+            // With Black Marlin on screen Android allows the save service, so the save starts by
+            // itself; only a download that ends in the background waits for Retry save.
+            if (outcome.localReady && !stop.get()) graph.db.tasks().task(id)?.let { graph.scheduler.scheduleLocal(it, graph.visibility.visible) }
         }
         return true
     }
@@ -67,7 +69,7 @@ class TransferWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 val notification = graph.notifications.active(task, graph.preferences.state.value.privateNotifications)
                 setForeground(if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(task.jobId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(task.jobId, notification))
             }
-            if (outcome.localReady) graph.db.tasks().task(id)?.let { graph.scheduler.scheduleLocal(it, false) }
+            if (outcome.localReady) graph.db.tasks().task(id)?.let { graph.scheduler.scheduleLocal(it, graph.visibility.visible) }
             if (outcome.retry) Result.retry() else Result.success()
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { Result.failure() }
