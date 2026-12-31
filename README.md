@@ -339,10 +339,10 @@ Refreshed every **6 hours** via [`.github/workflows/readme-analytics.yml`](.gith
 | **Product & Extension Downloads** | **138** (excludes 124 auxiliary files; zero double-counting) |
 | **All Release Assets Total** (incl. symbols, `.zsync`, checksums, geo) | 262 |
 | **Latest Release** | `v1.2.6` (58 product downloads · 2026-12-05) |
-| **Growth Windows** | 24h: +0 · 7d: +1 · 30d: +130 |
+| **Growth Windows** | 24h: +0 · 7d: +1 · 30d: +97 |
 | **Repository Pulse** | 0 stars · 0 forks · 3 contributors |
 | **Tracking Started** | `2026-11-26 16:20 UTC` |
-| **Last Synced** | `2026-12-30 23:26 UTC` · `api_status`: `ok (live GitHub API)` |
+| **Last Synced** | `2026-12-31 05:45 UTC` · `api_status`: `ok (live GitHub API)` |
 
 | Platform Bucket | Category | Downloads | Share (Product) | Share (All Assets) |
 | :--- | :--- | ---: | ---: | ---: |
