@@ -55,6 +55,7 @@
     <string name="action_how_it_works">How it works</string>
     <string name="content_pause_file">Pause %1$s, %2$s</string>
     <string name="content_resume_file">Resume %1$s</string>
+    <string name="content_retry_save_file">Retry saving %1$s</string>
     <string name="content_select_file">Select %1$s</string>
     <string name="content_clear_query">Clear search</string>
     <plurals name="items_selected">
